@@ -17,6 +17,8 @@ a{color:#ECE8E1}a:hover{color:#C9B9A1}
 .cover img{transition:transform .6s ease}
 .cover:hover img{transform:scale(1.03)}
 .cover:focus-visible{outline:2px solid #C9B9A1;outline-offset:4px}
+.feat-fade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(30,29,26,0) 50%,rgba(30,29,26,.55) 78%,#1E1D1A 100%)}
+@media (max-width: 920px){.feat-fade{background:linear-gradient(180deg,rgba(30,29,26,0) 55%,rgba(30,29,26,.55) 80%,#1E1D1A 100%)}}
 @media (prefers-reduced-motion: reduce){.cover img{transition:none}.cover:hover img{transform:none}}
 </style>
 <style>[hidden]{display:none!important} img{max-width:100%} html{scroll-behavior:smooth} @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}</style>
@@ -85,7 +87,7 @@ a{color:#ECE8E1}a:hover{color:#C9B9A1}
 
 <div class="cat" data-cat="res" style="display: contents">
 <article style="display: flex; flex-wrap: wrap; border: 1px solid rgba(236,232,225,0.14); margin-bottom: 48px">
-<button class="cover" data-open="koi" aria-label="ดูภาพทั้งหมด บ้านคุณก้อย ภาพทัศนียภาพด้านหน้า" style="flex: 999 1 560px; min-height: 460px; min-width: 0; display: block; padding: 0; border: 0; background: none; cursor: pointer; position: relative; overflow: hidden"><img src="images/p024.jpg" alt="บ้านคุณก้อย ภาพทัศนียภาพด้านหน้า" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; display: block"><span style="position: absolute; left: 14px; bottom: 14px; font-size: 12px; letter-spacing: 0.12em; padding: 8px 14px; background: rgba(22,21,19,0.78); color: #ECE8E1; border-radius: 999px">ดูภาพ · 5</span></button>
+<button class="cover" data-open="koi" aria-label="ดูภาพทั้งหมด บ้านคุณก้อย ภาพทัศนียภาพด้านหน้า" style="flex: 999 1 560px; min-height: 460px; min-width: 0; display: block; padding: 0; border: 0; background: none; cursor: pointer; position: relative; overflow: hidden"><img src="images/p024.jpg" alt="บ้านคุณก้อย ภาพทัศนียภาพด้านหน้า" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; display: block"><span class="feat-fade" aria-hidden="true"></span><span style="position: absolute; left: 14px; bottom: 14px; font-size: 12px; letter-spacing: 0.12em; padding: 8px 14px; background: rgba(22,21,19,0.78); color: #ECE8E1; border-radius: 999px">ดูภาพ · 5</span></button>
 <div style="flex: 1 1 340px; padding: 40px 36px; background: #1E1D1A; display: flex; flex-direction: column; align-items: flex-start; gap: 22px">
 <p style="font-size: 12px; letter-spacing: 0.3em; color: #C9B9A1; margin: 0">FEATURED · EE-RES-01</p>
 <h3 style="font-size: 34px; font-weight: 300; line-height: 1.2; margin: 0">บ้านคุณก้อย<br><span style="font-size: 18px; color: #A8A196; letter-spacing: 0.08em">NAWAMIN HOUSE</span></h3>
