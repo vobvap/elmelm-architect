@@ -1,0 +1,1655 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>วางแผนบ้านในฝัน · บอกความต้องการสร้างบ้าน — elm+elm architect</title>
+<meta name="description" content="แบบสำรวจความต้องการสร้างบ้านเบื้องต้น elm+elm architect — เลือกสไตล์ จำนวนห้อง ขนาดพื้นที่ หลังคา ประตูหน้าต่าง และส่งสรุปให้สถาปนิกทาง LINE หรือ Facebook">
+<meta property="og:title" content="วางแผนบ้านในฝัน — elm+elm architect">
+<meta property="og:description" content="เลือกสไตล์ จำนวนห้อง ขนาดพื้นที่ และความต้องการเบื้องต้น เพื่อทบทวนภาพบ้านที่อยากได้และส่งสรุปให้สถาปนิก">
+<meta property="og:image" content="images/p024.jpg">
+<link rel="icon" href="images/logo-white.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&amp;family=IBM+Plex+Sans+Thai:wght@300;400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#161513;
+  --surface:#1E1D1A;
+  --surface-2:#25231F;
+  --input:#12110F;
+  --text:#ECE8E1;
+  --muted:#BEB8AD;
+  --accent:#C9B9A1;
+  --slate:#C9B9A1;
+  --border:rgba(236,232,225,0.14);
+  --border-strong:rgba(236,232,225,0.34);
+  --line-green:#06C755;
+  --fb-blue:#1877F2;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Jost','IBM Plex Sans Thai',system-ui,sans-serif;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:var(--text)}
+a:hover{color:var(--accent)}
+button,input,textarea,select{font:inherit;color:inherit}
+
+/* Header */
+.site-header{
+  position:sticky;top:0;z-index:30;
+  border-bottom:1px solid var(--border);
+  background:rgba(22,21,19,0.92);
+  backdrop-filter:blur(10px);
+}
+.site-nav{
+  max-width:1320px;margin:0 auto;padding:14px 28px;
+  display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:space-between;
+}
+.nav-links{display:flex;flex-wrap:wrap;gap:4px 24px;font-size:14px;letter-spacing:.05em;align-items:center}
+.nav-links a{text-decoration:none;padding:10px 0}
+.nav-pill{
+  padding:9px 18px !important;
+  border:1px solid var(--border-strong);
+  border-radius:999px;
+}
+.nav-pill.active{background:var(--text);color:var(--bg);border-color:var(--text)}
+
+/* Hero */
+.hero{
+  border-bottom:1px solid var(--border);
+  background:linear-gradient(180deg,rgba(30,29,26,0.72) 0%,var(--bg) 100%);
+}
+.hero-inner{max-width:1320px;margin:0 auto;padding:48px 28px 40px}
+.eyebrow{font-size:12px;letter-spacing:.32em;color:var(--accent);margin:0 0 12px;text-transform:uppercase}
+.hero h1{font-size:clamp(30px,4vw,48px);font-weight:300;line-height:1.22;margin:0}
+.hero-sub{max-width:720px;font-size:16px;color:var(--muted);margin:14px 0 0;font-weight:300}
+.hero-meta{display:flex;flex-wrap:wrap;gap:10px 24px;margin-top:22px;font-size:13px;color:var(--muted)}
+.hero-meta span{display:inline-flex;align-items:center;gap:8px}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--accent);display:inline-block}
+
+/* Main Layout */
+.layout{
+  max-width:1320px;margin:0 auto;padding:40px 28px 120px;
+  display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:36px;align-items:start;
+}
+@media (max-width:1040px){
+  .layout{grid-template-columns:minmax(0,1fr);padding:28px 18px 130px}
+}
+
+/* Section Card */
+.card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:30px 28px;
+  margin-bottom:24px;
+}
+@media (max-width:640px){.card{padding:22px 16px}}
+.card-head{
+  display:flex;flex-wrap:wrap;gap:10px 16px;align-items:baseline;justify-content:space-between;
+  border-bottom:1px solid var(--border);padding-bottom:16px;margin-bottom:22px;
+}
+.step-num{
+  display:inline-block;font-size:11px;letter-spacing:.22em;
+  padding:4px 12px;border:1px solid rgba(201,185,161,0.45);border-radius:999px;
+  color:var(--accent);background:transparent;margin-right:10px;vertical-align:middle;font-weight:500;
+}
+.card-title{font-size:22px;font-weight:400;margin:0;display:inline}
+.card-hint{font-size:13px;color:var(--muted);margin:6px 0 0;width:100%}
+
+/* Form controls */
+.field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media (max-width:640px){.field-grid{grid-template-columns:minmax(0,1fr)}}
+.field{display:flex;flex-direction:column;gap:7px}
+.field.full{grid-column:1 / -1}
+.field label{font-size:13px;color:var(--muted);letter-spacing:.03em}
+.input,textarea.input{
+  width:100%;background:var(--input);border:1px solid var(--border);
+  padding:11px 14px;font-size:15px;color:var(--text);border-radius:4px;
+  transition:border-color .2s ease;
+}
+.input:focus{outline:none;border-color:var(--accent)}
+.input::placeholder{color:#6E685F}
+textarea.input{min-height:84px;resize:vertical}
+
+/* Chip / Toggle Buttons */
+.chips{display:flex;flex-wrap:wrap;gap:9px}
+.chip{
+  display:inline-flex;align-items:center;gap:8px;
+  min-height:42px;padding:8px 16px;
+  background:var(--input);color:var(--text);
+  border:1px solid var(--border);border-radius:999px;
+  font-size:14px;cursor:pointer;text-align:left;
+  transition:all .18s ease;user-select:none;
+}
+.chip:hover{border-color:var(--border-strong)}
+.chip[aria-pressed="true"]{
+  background:var(--text);color:var(--bg);border-color:var(--text);font-weight:500;
+}
+.chip small{opacity:.72;font-size:12px;font-weight:300}
+.chip[aria-pressed="true"] small{opacity:.75}
+
+/* Style cards (visual semi-vector) */
+.style-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,178px),1fr));gap:12px;
+}
+.style-btn{
+  display:flex;flex-direction:column;align-items:stretch;gap:0;
+  padding:0;background:var(--input);color:var(--text);
+  border:1px solid var(--border);border-radius:8px;cursor:pointer;text-align:left;
+  overflow:hidden;transition:all .18s ease;position:relative;
+}
+.style-btn:hover{border-color:var(--border-strong);transform:translateY(-1px)}
+.style-btn[aria-pressed="true"]{
+  background:rgba(201,185,161,0.16);border-color:var(--accent);color:var(--text);
+  box-shadow:0 0 0 1px var(--accent) inset;
+}
+.style-btn .vis-thumb{
+  width:100%;aspect-ratio:16 / 10;background:#181714;
+  border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:center;
+  overflow:hidden;
+}
+.style-btn .vis-thumb svg{width:100%;height:100%;display:block}
+.style-btn .s-body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:2px}
+.style-btn .s-en{font-size:14px;font-weight:500;letter-spacing:.03em}
+.style-btn .s-th{font-size:12px;color:var(--muted);line-height:1.45}
+.style-btn[aria-pressed="true"] .s-en{color:var(--accent)}
+.style-btn[aria-pressed="true"] .s-th{color:var(--muted)}
+.style-btn[aria-pressed="true"]::after,
+.roof-btn[aria-pressed="true"]::after,
+.opening-card[aria-pressed="true"]::after{
+  content:'✓';position:absolute;top:8px;right:8px;
+  width:22px;height:22px;border-radius:50%;
+  background:var(--accent);color:var(--bg);
+  font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 2px 6px rgba(0,0,0,0.35);
+}
+
+/* Roof visual cards */
+.roof-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:12px;
+}
+.roof-btn{
+  display:flex;flex-direction:column;align-items:stretch;
+  padding:0;background:var(--input);color:var(--text);
+  border:1px solid var(--border);border-radius:10px;cursor:pointer;text-align:left;
+  overflow:hidden;transition:all .18s ease;position:relative;
+}
+.roof-btn:hover{border-color:var(--border-strong);transform:translateY(-1px)}
+.roof-btn[aria-pressed="true"]{
+  background:rgba(201,185,161,0.16);border-color:var(--accent);color:var(--text);
+  box-shadow:0 0 0 1px var(--accent) inset;
+}
+.roof-btn .vis-thumb{
+  width:100%;aspect-ratio:16 / 9;background:#181714;
+  border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:center;
+}
+.roof-btn .vis-thumb svg{width:100%;height:100%;display:block}
+.roof-btn .r-body{padding:11px 13px 13px;display:flex;flex-direction:column;gap:3px}
+.roof-btn .r-title{font-size:14px;font-weight:500}
+.roof-btn .r-sub{font-size:12px;color:var(--muted);line-height:1.45}
+.roof-btn[aria-pressed="true"] .r-title{color:var(--accent)}
+.roof-btn[aria-pressed="true"] .r-sub{color:var(--muted)}
+
+/* Opening (Doors & Windows) visual + pros cards */
+.opening-grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;
+}
+@media (max-width:720px){.opening-grid{grid-template-columns:minmax(0,1fr)}}
+.opening-card{
+  display:flex;flex-direction:column;align-items:stretch;
+  padding:0;background:var(--input);color:var(--text);
+  border:1px solid var(--border);border-radius:10px;cursor:pointer;text-align:left;
+  overflow:hidden;transition:all .18s ease;position:relative;
+}
+.opening-card:hover{border-color:var(--border-strong);transform:translateY(-1px)}
+.opening-card[aria-pressed="true"]{
+  background:rgba(201,185,161,0.12);border-color:var(--accent);color:var(--text);
+  box-shadow:0 0 0 1px var(--accent) inset;
+}
+.opening-card.full-span{grid-column:1 / -1}
+.opening-top{
+  display:grid;grid-template-columns:126px minmax(0,1fr);gap:14px;align-items:center;
+  padding:14px;border-bottom:1px solid var(--border);background:#181714;
+}
+.opening-card[aria-pressed="true"] .opening-top{background:#1D1B17;border-bottom-color:rgba(201,185,161,0.28)}
+@media (max-width:460px){.opening-top{grid-template-columns:96px minmax(0,1fr);gap:10px}}
+.opening-top .vis-thumb{
+  width:100%;aspect-ratio:14 / 9;background:#12110F;border:1px solid var(--border);
+  border-radius:6px;overflow:hidden;display:flex;align-items:center;justify-content:center;
+}
+.opening-top .vis-thumb svg{width:100%;height:100%;display:block}
+.opening-name{font-size:16px;font-weight:500;margin:0 0 3px}
+.opening-card[aria-pressed="true"] .opening-name{color:var(--accent)}
+.opening-tag{font-size:12px;color:var(--accent);opacity:.9;line-height:1.4}
+.opening-card[aria-pressed="true"] .opening-tag{color:var(--accent)}
+.opening-pros{
+  padding:12px 15px 14px;margin:0;list-style:none;
+  display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted);line-height:1.5;
+}
+.opening-card[aria-pressed="true"] .opening-pros{color:var(--muted)}
+.opening-pros li{position:relative;padding-left:16px}
+.opening-pros li::before{
+  content:'•';position:absolute;left:2px;top:0;color:var(--accent);font-weight:600;
+}
+.opening-pros strong{color:var(--text);font-weight:500}
+.opening-card[aria-pressed="true"] .opening-pros strong{color:var(--text)}
+
+/* Pricing Packages (Section 08) */
+.tier-switch{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:18px;
+}
+@media (max-width:600px){.tier-switch{grid-template-columns:minmax(0,1fr)}}
+.tier-btn{
+  padding:14px 16px;background:var(--input);border:1px solid var(--border);border-radius:10px;
+  cursor:pointer;text-align:left;transition:all .18s ease;
+}
+.tier-btn:hover{border-color:var(--border-strong)}
+.tier-btn[aria-pressed="true"]{
+  background:rgba(201,185,161,0.16);border-color:var(--accent);color:var(--text);
+}
+.tier-btn strong{display:block;font-size:15px;font-weight:500;color:var(--text)}
+.tier-btn[aria-pressed="true"] strong{color:var(--accent)}
+.tier-btn span{display:block;font-size:12px;color:var(--muted);margin-top:3px;line-height:1.45}
+.tier-btn[aria-pressed="true"] span{color:var(--muted)}
+
+.legal-note{
+  padding:12px 15px;margin-bottom:16px;border-radius:8px;
+  background:rgba(201,185,161,0.10);border:1px solid rgba(201,185,161,0.35);
+  font-size:13px;color:var(--text);line-height:1.55;
+}
+.legal-note strong{color:var(--accent);font-weight:500}
+
+.pkg-grid{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:18px;
+}
+@media (max-width:780px){.pkg-grid{grid-template-columns:minmax(0,1fr)}}
+.pkg-card{
+  position:relative;display:flex;flex-direction:column;gap:8px;
+  padding:18px 16px;background:var(--input);border:1px solid var(--border);border-radius:10px;
+  transition:all .2s ease;
+}
+.pkg-card.is-match{
+  background:rgba(201,185,161,0.14);border-color:var(--accent);color:var(--text);
+  box-shadow:0 0 0 1px var(--accent) inset;
+}
+.pkg-badge{
+  display:inline-block;align-self:flex-start;
+  font-size:11px;letter-spacing:.08em;padding:3px 10px;border-radius:999px;
+  background:var(--accent);color:var(--bg);font-weight:600;
+}
+.pkg-code{font-size:11px;letter-spacing:.22em;color:var(--accent);text-transform:uppercase}
+.pkg-card.is-match .pkg-code{color:var(--accent)}
+.pkg-size{font-size:15px;font-weight:500}
+.pkg-price{font-size:22px;font-weight:400;color:var(--text);margin:2px 0}
+.pkg-card.is-match .pkg-price{color:var(--text)}
+.pkg-price small{font-size:12px;color:var(--muted);font-weight:300;display:block}
+.pkg-card.is-match .pkg-price small,.pkg-card.is-match .pkg-note{color:var(--muted)}
+.pkg-note{font-size:12px;color:var(--muted);line-height:1.5}
+.pkg-scope{
+  margin-top:4px;padding:14px 16px;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;
+  font-size:13px;color:var(--muted);line-height:1.65;
+}
+.pkg-scope strong{color:var(--text);font-weight:500}
+
+/* Room Program Table */
+.room-toolbar{
+  display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;
+  margin-bottom:14px;font-size:13px;color:var(--muted);
+}
+.btn-ghost{
+  background:transparent;border:1px solid var(--border);color:var(--muted);
+  padding:7px 14px;border-radius:999px;font-size:13px;cursor:pointer;
+}
+.btn-ghost:hover{border-color:var(--accent);color:var(--text)}
+
+.room-list{display:flex;flex-direction:column;gap:10px}
+.room-row{
+  display:grid;
+  grid-template-columns:minmax(115px,1.25fr) auto auto minmax(72px,auto);
+  gap:8px 10px;align-items:center;
+  padding:11px 12px;background:var(--input);border:1px solid var(--border);border-radius:8px;
+  transition:border-color .18s ease,opacity .18s ease;
+}
+.room-row.is-zero{opacity:.58}
+.room-row.is-active{border-color:var(--border-strong)}
+@media (max-width:900px){
+  .room-row{grid-template-columns:1fr auto;gap:10px}
+  .room-dims{grid-column:1 / -1}
+  .room-total{grid-column:1 / -1;display:flex;justify-content:space-between;border-top:1px dashed var(--border);padding-top:8px}
+}
+.room-name{font-size:14px;font-weight:500}
+.room-sub{font-size:11.5px;color:var(--muted)}
+.room-del{
+  background:none;border:0;color:var(--muted);cursor:pointer;font-size:12px;padding:2px 6px;margin-left:6px;
+}
+.room-del:hover{color:#E07A5F}
+
+.stepper{display:inline-flex;align-items:center;gap:5px}
+.step-btn{
+  width:30px;height:30px;border-radius:50%;
+  border:1px solid var(--border-strong);background:var(--surface);color:var(--text);
+  font-size:16px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;
+}
+.step-btn:hover{border-color:var(--accent);color:var(--accent)}
+.step-btn:active{transform:scale(.95)}
+.step-val{min-width:22px;text-align:center;font-size:15px;font-weight:500}
+
+.room-dims{display:flex;align-items:center;gap:4px;flex-wrap:nowrap}
+.dim-group{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;color:var(--muted);white-space:nowrap}
+.dim-input{
+  width:46px;padding:5px 4px;text-align:center;font-size:12.5px;
+  background:var(--surface);border:1px solid var(--border);border-radius:4px;color:var(--text);
+}
+.dim-input:focus{outline:none;border-color:var(--accent)}
+.dim-unit{font-size:11.5px;color:var(--muted);white-space:nowrap}
+.room-total{text-align:right;font-size:13.5px;white-space:nowrap}
+.room-total strong{color:var(--accent);font-weight:500}
+.room-total small{display:block;font-size:11px;color:var(--muted)}
+
+.add-room-box{
+  margin-top:14px;padding:14px;border:1px dashed var(--border-strong);border-radius:6px;
+  display:flex;flex-wrap:wrap;gap:10px;align-items:center;
+}
+.add-room-box input{background:var(--input);border:1px solid var(--border);padding:8px 10px;border-radius:4px;font-size:14px}
+.add-room-btn{
+  background:transparent;border:1px solid var(--accent);color:var(--accent);
+  padding:8px 16px;border-radius:999px;font-size:13px;cursor:pointer;
+}
+.add-room-btn:hover{background:var(--accent);color:var(--bg)}
+
+.area-summary{
+  margin-top:18px;padding:18px 20px;background:var(--surface-2);border:1px solid rgba(201,185,161,0.3);
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;
+}
+@media (max-width:640px){.area-summary{grid-template-columns:minmax(0,1fr)}}
+.area-stat span{display:block;font-size:12px;color:var(--muted)}
+.area-stat strong{font-size:22px;font-weight:400;color:var(--text)}
+.area-stat.highlight strong{color:var(--accent);font-weight:500}
+
+/* Sticky Summary Sidebar */
+.summary-panel{
+  position:sticky;top:86px;
+  background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:24px 22px;
+}
+.summary-title{font-size:18px;font-weight:400;margin:0 0 4px}
+.summary-sub{font-size:13px;color:var(--muted);margin:0 0 16px}
+.summary-pre{
+  background:var(--input);border:1px solid var(--border);border-radius:4px;
+  padding:14px;font-size:13px;line-height:1.65;color:var(--text);
+  white-space:pre-wrap;word-break:break-word;
+  max-height:360px;overflow-y:auto;margin:0 0 16px;
+  font-family:'IBM Plex Sans Thai',system-ui,sans-serif;
+}
+.action-stack{display:flex;flex-direction:column;gap:10px}
+.btn-primary,.btn-line,.btn-fb,.btn-outline{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  width:100%;min-height:46px;padding:10px 18px;border-radius:999px;
+  font-size:14px;font-weight:500;letter-spacing:.03em;cursor:pointer;text-decoration:none;border:0;
+  transition:opacity .18s ease,transform .15s ease;
+}
+.btn-line{background:var(--line-green);color:#fff}
+.btn-line:hover{opacity:.92;color:#fff}
+.btn-fb{background:var(--fb-blue);color:#fff}
+.btn-fb:hover{opacity:.92;color:#fff}
+.btn-primary{background:var(--text);color:var(--bg)}
+.btn-primary:hover{opacity:.9}
+.btn-outline{background:transparent;color:var(--text);border:1px solid var(--border-strong)}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent)}
+.btn-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+.contact-mini{
+  margin-top:16px;padding-top:14px;border-top:1px solid var(--border);
+  font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:4px;
+}
+
+/* Mobile sticky bar */
+.mobile-bar{
+  display:none;
+  position:fixed;left:0;right:0;bottom:0;z-index:40;
+  background:rgba(22,21,19,0.96);border-top:1px solid rgba(201,185,161,0.35);
+  padding:12px 16px;backdrop-filter:blur(10px);
+  align-items:center;justify-content:space-between;gap:12px;
+}
+@media (max-width:1040px){.mobile-bar{display:flex}}
+.mobile-bar .mb-area{font-size:13px;color:var(--muted)}
+.mobile-bar .mb-area strong{display:block;font-size:17px;color:var(--accent)}
+.mobile-bar a{
+  background:var(--text);color:var(--bg);text-decoration:none;
+  padding:10px 18px;border-radius:999px;font-size:13px;font-weight:500;white-space:nowrap;
+}
+
+/* Toast */
+.toast{
+  position:fixed;left:50%;bottom:84px;transform:translateX(-50%) translateY(20px);
+  z-index:60;background:var(--text);color:var(--bg);
+  padding:12px 20px;border-radius:999px;font-size:14px;font-weight:500;
+  box-shadow:0 12px 32px rgba(0,0,0,0.45);
+  opacity:0;pointer-events:none;transition:all .25s ease;max-width:92vw;text-align:center;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* Print View */
+.print-only{display:none}
+@media print{
+  body{background:#fff;color:#111;font-size:12pt}
+  .site-header,.hero,.form-col,.action-stack,.mobile-bar,.toast,.no-print{display:none !important}
+  .layout{display:block;padding:0;max-width:100%}
+  .summary-panel{position:static;border:0;background:#fff;padding:0}
+  .summary-title,.summary-sub{display:none}
+  .print-only{display:block;border-bottom:2px solid #111;padding-bottom:12px;margin-bottom:16px}
+  .summary-pre{
+    background:#fff;color:#111;border:0;max-height:none;padding:0;font-size:11.5pt;line-height:1.7;
+  }
+  .contact-mini{color:#444;border-top:1px solid #ccc;margin-top:20px}
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <nav class="site-nav">
+    <a href="index.html" style="display:inline-flex;align-items:center;min-height:44px">
+      <img src="images/logo-white.png" alt="elm+elm architect" style="height:44px;width:auto;display:block">
+    </a>
+    <div class="nav-links">
+      <a href="index.html#work">ผลงาน · Work</a>
+      <a href="index.html#services">บริการ · Services</a>
+      <a href="index.html#pricing">แพ็กเกจ · Pricing</a>
+      <a href="plans.html">ผลิตภัณฑ์ · Plans</a>
+      <a href="index.html#about">เกี่ยวกับ · About</a>
+      <a href="brief.html" class="nav-pill active">วางแผนบ้าน · Brief</a>
+      <a href="index.html#contact" class="nav-pill">ติดต่อ · Contact</a>
+    </div>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="hero-inner">
+    <p class="eyebrow">PROJECT BRIEF · CLIENT CONSULTATION</p>
+    <h1>วางแผนบ้านในฝันของคุณ</h1>
+    <p class="hero-sub">ลองเลือกสไตล์ จำนวนห้อง ขนาดพื้นที่ และความต้องการเบื้องต้น เพื่อทบทวนภาพบ้านที่อยากได้ จากนั้นกดส่งสรุปให้สถาปนิกทาง LINE หรือเพจ Facebook เพื่อคุยรายละเอียดต่อได้เลยค่ะ</p>
+    <div class="hero-meta">
+      <span><i class="dot"></i>ใช้เวลาประมาณ 2–3 นาที</span>
+      <span><i class="dot"></i>คำนวณพื้นที่ใช้สอยรวมให้อัตโนมัติ</span>
+      <span><i class="dot"></i>ไม่บังคับกรอกทุกช่อง เลือกเฉพาะที่รู้ก่อนได้ค่ะ</span>
+    </div>
+  </div>
+</section>
+
+<main class="layout">
+  <div class="form-col">
+
+    <!-- 01: Project & Site -->
+    <section class="card" id="sec-project">
+      <div class="card-head">
+        <div>
+          <span class="step-num">01</span>
+          <h2 class="card-title">ข้อมูลโครงการและที่ดิน</h2>
+        </div>
+        <p class="card-hint">บอกข้อมูลเบื้องต้นเกี่ยวกับโครงการ ทำเล และขนาดที่ดิน (ถ้ายังไม่ทราบ เว้นว่างไว้ได้ค่ะ)</p>
+      </div>
+
+      <div class="field-grid" style="margin-bottom:20px">
+        <div class="field">
+          <label for="clientName">ชื่อ / ชื่อเล่น</label>
+          <input id="clientName" class="input" type="text" placeholder="เช่น คุณต้น, คุณแอม">
+        </div>
+        <div class="field">
+          <label for="clientContact">เบอร์โทร หรือ LINE ID (สำหรับติดต่อกลับ)</label>
+          <input id="clientContact" class="input" type="text" placeholder="เช่น 08x-xxx-xxxx">
+        </div>
+      </div>
+
+      <div class="field" style="margin-bottom:18px">
+        <label>ประเภทโครงการ</label>
+        <div class="chips" data-single="projectType">
+          <button type="button" class="chip" data-val="สร้างบ้านใหม่" aria-pressed="true">สร้างบ้านใหม่</button>
+          <button type="button" class="chip" data-val="รีโนเวท / ต่อเติมบ้าน">รีโนเวท / ต่อเติมบ้าน</button>
+          <button type="button" class="chip" data-val="ออกแบบภายใน (Interior)">ออกแบบภายใน (Interior)</button>
+          <button type="button" class="chip" data-val="อาคารพาณิชย์ / คาเฟ่ / โฮมออฟฟิศ">อาคารพาณิชย์ / คาเฟ่ / โฮมออฟฟิศ</button>
+          <button type="button" class="chip" data-val="ภาพ 3D สถาปัตยกรรม">ภาพ 3D สถาปัตยกรรม</button>
+        </div>
+      </div>
+
+      <div class="field" style="margin-bottom:18px">
+        <label>จำนวนชั้นที่ต้องการ</label>
+        <div class="chips" data-single="floors">
+          <button type="button" class="chip" data-val="1 ชั้น">1 ชั้น</button>
+          <button type="button" class="chip" data-val="2 ชั้น" aria-pressed="true">2 ชั้น</button>
+          <button type="button" class="chip" data-val="3 ชั้น">3 ชั้น</button>
+          <button type="button" class="chip" data-val="เล่นระดับ">เล่นระดับ</button>
+          <button type="button" class="chip" data-val="ยังไม่แน่ใจ ให้สถาปนิกแนะนำ">ยังไม่แน่ใจ ให้สถาปนิกแนะนำ</button>
+        </div>
+      </div>
+
+      <div class="field-grid">
+        <div class="field">
+          <label for="landSize">ขนาดที่ดินโดยประมาณ</label>
+          <input id="landSize" class="input" type="text" placeholder="เช่น 100 ตร.วา หรือ หน้ากว้าง 15 × ลึก 25 ม.">
+        </div>
+        <div class="field">
+          <label for="location">ทำเล / จังหวัด</label>
+          <input id="location" class="input" type="text" placeholder="เช่น นวมินทร์ กรุงเทพฯ, ขอนแก่น, หัวหิน">
+        </div>
+      </div>
+    </section>
+
+    <!-- 02: Style -->
+    <section class="card" id="sec-style">
+      <div class="card-head">
+        <div>
+          <span class="step-num">02</span>
+          <h2 class="card-title">สไตล์บ้านที่ชอบ</h2>
+        </div>
+        <p class="card-hint">เลือกได้มากกว่า 1 สไตล์ หรือพิมพ์อธิบายสไตล์ที่ชอบเพิ่มเติมด้านล่างค่ะ</p>
+      </div>
+
+      <div class="style-grid" data-multi="styles">
+        <button type="button" class="style-btn" data-val="Modern (โมเดิร์น)"><div class="vis-thumb" data-svg="st-modern"></div><div class="s-body"><span class="s-en">Modern</span><span class="s-th">โมเดิร์น เรียบเท่ ทรงกล่อง เส้นสายคม</span></div></button>
+        <button type="button" class="style-btn" data-val="Minimal (มินิมอล)"><div class="vis-thumb" data-svg="st-minimal"></div><div class="s-body"><span class="s-en">Minimal</span><span class="s-th">มินิมอล น้อยแต่มาก โปร่งสบายตา</span></div></button>
+        <button type="button" class="style-btn" data-val="Muji (มูจิ)"><div class="vis-thumb" data-svg="st-muji"></div><div class="s-body"><span class="s-en">Muji</span><span class="s-th">มูจิ อบอุ่น โทนขาว-ไม้ ละมุน</span></div></button>
+        <button type="button" class="style-btn" data-val="Japandi (เจแปนดิ)"><div class="vis-thumb" data-svg="st-japandi"></div><div class="s-body"><span class="s-en">Japandi</span><span class="s-th">ญี่ปุ่นผสมนอร์ดิก เรียบสงบ ระแนงไม้</span></div></button>
+        <button type="button" class="style-btn" data-val="Tropical Modern (ทรอปิคอล โมเดิร์น)"><div class="vis-thumb" data-svg="st-tropical"></div><div class="s-body"><span class="s-en">Tropical Modern</span><span class="s-th">โมเดิร์นเขตร้อน ชายคายาวกันแดดฝน</span></div></button>
+        <button type="button" class="style-btn" data-val="Nordic (นอร์ดิก)"><div class="vis-thumb" data-svg="st-nordic"></div><div class="s-body"><span class="s-en">Nordic</span><span class="s-th">นอร์ดิก หลังคาจั่วสูง ช่องแสงกว้าง</span></div></button>
+        <button type="button" class="style-btn" data-val="Contemporary (ร่วมสมัย)"><div class="vis-thumb" data-svg="st-contemp"></div><div class="s-body"><span class="s-en">Contemporary</span><span class="s-th">ร่วมสมัย สมดุล อยู่ได้นานไม่ตกยุค</span></div></button>
+        <button type="button" class="style-btn" data-val="Modern Luxury (โมเดิร์น ลักชัวรี)"><div class="vis-thumb" data-svg="st-luxury"></div><div class="s-body"><span class="s-en">Modern Luxury</span><span class="s-th">หรูหรา โอ่อ่า โถงสูง วัสดุพรีเมียม</span></div></button>
+        <button type="button" class="style-btn" data-val="Loft / Industrial (ลอฟท์)"><div class="vis-thumb" data-svg="st-loft"></div><div class="s-body"><span class="s-en">Loft / Industrial</span><span class="s-th">ปูนเปลือย เหล็กดำ โชว์โครงสร้าง</span></div></button>
+        <button type="button" class="style-btn" data-val="Classic / Neoclassic (คลาสสิก)"><div class="vis-thumb" data-svg="st-classic"></div><div class="s-body"><span class="s-en">Classic / Neoclassic</span><span class="s-th">คลาสสิก สมมาตร ซุ้มโค้ง บัวประดับ</span></div></button>
+        <button type="button" class="style-btn" data-val="Mid-Century (มิดเซ็นจูรี)"><div class="vis-thumb" data-svg="st-midcentury"></div><div class="s-body"><span class="s-en">Mid-Century</span><span class="s-th">เรโทรอบอุ่น หลังคาเฉียง ช่องลม</span></div></button>
+        <button type="button" class="style-btn" data-val="English Cottage (อิงลิช คอทเทจ)"><div class="vis-thumb" data-svg="st-cottage"></div><div class="s-body"><span class="s-en">English Cottage</span><span class="s-th">บ้านสวนอังกฤษ ปล่องไฟ หน้าต่างมุข</span></div></button>
+        <button type="button" class="style-btn" data-val="Thai Contemporary (ไทยร่วมสมัย)"><div class="vis-thumb" data-svg="st-thai"></div><div class="s-body"><span class="s-en">Thai Contemporary</span><span class="s-th">ไทยประยุกต์ ใต้ถุน-ชาน ระบายลมดี</span></div></button>
+        <button type="button" class="style-btn" data-val="ยังไม่แน่ใจ ให้สถาปนิกช่วยแนะนำ"><div class="vis-thumb" data-svg="st-unsure"></div><div class="s-body"><span class="s-en">Not sure yet</span><span class="s-th">ยังไม่แน่ใจ ให้สถาปนิกช่วยแนะนำ</span></div></button>
+      </div>
+
+      <div class="field" style="margin-top:16px">
+        <label for="styleOther">สไตล์อื่นๆ (พิมพ์ระบุเอง)</label>
+        <input id="styleOther" class="input" type="text" placeholder="เช่น โมเดิร์นผสมรีสอร์ท, บ้านสไตล์บาหลี, บ้านทรงกล่องมีคอร์ตตรงกลาง">
+      </div>
+    </section>
+
+    <!-- 03: Room Program -->
+    <section class="card" id="sec-rooms">
+      <div class="card-head">
+        <div>
+          <span class="step-num">03</span>
+          <h2 class="card-title">จำนวนห้องและขนาดพื้นที่</h2>
+        </div>
+        <p class="card-hint">กดปุ่ม + / − เพื่อเพิ่ม-ลดจำนวนห้อง และปรับขนาด กว้าง × ยาว (เมตร) จากขนาดมาตรฐานได้ตามต้องการค่ะ</p>
+      </div>
+
+      <div class="room-toolbar">
+        <span>ขนาดเริ่มต้นคือขนาดมาตรฐานงานออกแบบ (ปรับแก้ได้ทุกห้อง)</span>
+        <button type="button" class="btn-ghost" id="resetRoomsBtn">รีเซ็ตขนาดมาตรฐาน</button>
+      </div>
+
+      <div class="room-list" id="roomList"></div>
+
+      <div class="add-room-box">
+        <input id="newRoomName" type="text" placeholder="เพิ่มห้องอื่นๆ เช่น ห้องแม่บ้าน, สระว่ายน้ำ, ระเบียง" style="flex:2 1 200px">
+        <input id="newRoomW" type="number" step="0.5" min="0.5" value="3.0" placeholder="กว้าง" style="width:74px" aria-label="ความกว้าง (เมตร)">
+        <span style="color:var(--muted)">×</span>
+        <input id="newRoomL" type="number" step="0.5" min="0.5" value="4.0" placeholder="ยาว" style="width:74px" aria-label="ความยาว (เมตร)">
+        <span style="font-size:12px;color:var(--muted)">ม.</span>
+        <button type="button" class="add-room-btn" id="addRoomBtn">+ เพิ่มห้อง</button>
+      </div>
+
+      <div class="area-summary">
+        <div class="area-stat">
+          <span>พื้นที่ห้องรวม (Net Area)</span>
+          <strong id="netAreaVal">0 ตร.ม.</strong>
+        </div>
+        <div class="area-stat">
+          <span>เผื่อทางเดิน บันได ผนัง (+20%)</span>
+          <strong id="circAreaVal">0 ตร.ม.</strong>
+        </div>
+        <div class="area-stat highlight">
+          <span>พื้นที่ใช้สอยรวมโดยประมาณ</span>
+          <strong id="grossAreaVal">0 ตร.ม.</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04: Roof -->
+    <section class="card" id="sec-roof">
+      <div class="card-head">
+        <div>
+          <span class="step-num">04</span>
+          <h2 class="card-title">รูปแบบหลังคา</h2>
+        </div>
+        <p class="card-hint">เลือกรูปทรงหลังคาที่ชอบ (เลือกได้มากกว่า 1 กรณีชอบแบบผสม)</p>
+      </div>
+
+      <div class="roof-grid" data-multi="roofs">
+        <button type="button" class="roof-btn" data-val="หลังคาปั้นหยา (Hip Roof)">
+          <div class="vis-thumb" data-svg="rf-hip"></div>
+          <div class="r-body"><span class="r-title">หลังคาปั้นหยา (Hip)</span><span class="r-sub">ลาดเอียง 4 ด้าน กันแดดฝนรอบทิศ ทนลมแรงได้ดี</span></div>
+        </button>
+        <button type="button" class="roof-btn" data-val="หลังคาจั่ว (Gable Roof)">
+          <div class="vis-thumb" data-svg="rf-gable"></div>
+          <div class="r-body"><span class="r-title">หลังคาจั่ว (Gable)</span><span class="r-sub">ทรงสามเหลี่ยม ระบายน้ำฝนเร็ว โถงใต้หลังคาระบายร้อนดี</span></div>
+        </button>
+        <button type="button" class="roof-btn" data-val="หลังคาเพิงหมาแหงน (Lean-to)">
+          <div class="vis-thumb" data-svg="rf-leanto"></div>
+          <div class="r-body"><span class="r-title">หลังคาเพิงหมาแหงน (Lean-to)</span><span class="r-sub">ลาดเอียงด้านเดียว ก่อสร้างไว ประหยัดโครงสร้าง ลุคโมเดิร์น</span></div>
+        </button>
+        <button type="button" class="roof-btn" data-val="หลังคาแบน / ดาดฟ้า (Flat Roof)">
+          <div class="vis-thumb" data-svg="rf-flat"></div>
+          <div class="r-body"><span class="r-title">หลังคาแบน / ดาดฟ้า (Flat)</span><span class="r-sub">ทรงกล่องเรียบเท่ ใช้เป็นดาดฟ้าหรือสวนบนหลังคาได้</span></div>
+        </button>
+        <button type="button" class="roof-btn" data-val="หลังคาผสม (Mixed Roof)">
+          <div class="vis-thumb" data-svg="rf-mixed"></div>
+          <div class="r-body"><span class="r-title">หลังคาผสม (Mixed)</span><span class="r-sub">ผสมผสานหลายทรง เช่น จั่ว+แบน เพิ่มมิติและฟังก์ชัน</span></div>
+        </button>
+        <button type="button" class="roof-btn" data-val="ยังไม่แน่ใจ ให้สถาปนิกแนะนำ">
+          <div class="vis-thumb" data-svg="rf-unsure"></div>
+          <div class="r-body"><span class="r-title">ยังไม่แน่ใจ ให้สถาปนิกแนะนำ</span><span class="r-sub">เลือกให้เหมาะกับสไตล์บ้าน ทิศแดดลม และงบประมาณ</span></div>
+        </button>
+      </div>
+
+      <div class="field" style="margin-top:14px">
+        <label for="roofOther">รายละเอียดหลังคาเพิ่มเติม (ถ้ามี)</label>
+        <input id="roofOther" class="input" type="text" placeholder="เช่น เมทัลชีทบุฉนวน, กระเบื้องซีแพค, ชายคายาวกันฝน">
+      </div>
+    </section>
+
+    <!-- 05: Doors & Windows -->
+    <section class="card" id="sec-openings">
+      <div class="card-head">
+        <div>
+          <span class="step-num">05</span>
+          <h2 class="card-title">รูปแบบประตู-หน้าต่าง</h2>
+        </div>
+        <p class="card-hint">เลือกวัสดุกรอบประตู-หน้าต่าง และโทนสีที่ชอบ (เลือกได้มากกว่า 1)</p>
+      </div>
+
+      <div class="field" style="margin-bottom:18px">
+        <label>วัสดุกรอบประตู-หน้าต่าง (เปรียบเทียบหน้าตาและข้อดีของแต่ละวัสดุ)</label>
+        <div class="opening-grid" data-multi="openings">
+          <button type="button" class="opening-card" data-val="อะลูมิเนียม (มาตรฐาน / ยูโรโปรไฟล์)">
+            <div class="opening-top">
+              <div class="vis-thumb" data-svg="op-alu"></div>
+              <div>
+                <div class="opening-name">อะลูมิเนียม</div>
+                <div class="opening-tag">มาตรฐาน / ยูโรโปรไฟล์ · ยอดนิยม</div>
+              </div>
+            </div>
+            <ul class="opening-pros">
+              <li><strong>แข็งแรง ไม่บิดงอ ไม่เป็นสนิม</strong> ทนแดดฝนเมืองไทยได้ดีมาก</li>
+              <li><strong>กรอบบาง โปร่ง รับแสงกว้าง</strong> รุ่นยูโรโปรไฟล์ซีลกันน้ำ-กันเสียงแน่นเป็นพิเศษ</li>
+              <li><strong>ดูแลง่าย มีหลายเกรดราคา</strong> คุ้มค่าและหาช่างดูแลได้สะดวก</li>
+            </ul>
+          </button>
+
+          <button type="button" class="opening-card" data-val="UPVC">
+            <div class="opening-top">
+              <div class="vis-thumb" data-svg="op-upvc"></div>
+              <div>
+                <div class="opening-name">UPVC</div>
+                <div class="opening-tag">กันเสียง · กันความร้อน · เงียบสงบ</div>
+              </div>
+            </div>
+            <ul class="opening-pros">
+              <li><strong>กันเสียงและกันความร้อนดีเยี่ยม</strong> โครงสร้างหลายช่องพร้อมซีลยางแน่นสนิท</li>
+              <li><strong>ไม่ผุ ไม่ขึ้นสนิม ไม่ลามไฟ</strong> ทนความชื้นและไอเค็มทะเลได้ดีมาก</li>
+              <li><strong>ช่วยประหยัดค่าแอร์</strong> เหมาะกับบ้านริมถนนหรือห้องนอนที่ต้องการความเงียบ</li>
+            </ul>
+          </button>
+
+          <button type="button" class="opening-card" data-val="ไม้จริง">
+            <div class="opening-top">
+              <div class="vis-thumb" data-svg="op-wood"></div>
+              <div>
+                <div class="opening-name">ไม้จริง (สัก / ไม้เนื้อแข็ง)</div>
+                <div class="opening-tag">อบอุ่น · ธรรมชาติ · มีเอกลักษณ์</div>
+              </div>
+            </div>
+            <ul class="opening-pros">
+              <li><strong>สวยงาม อบอุ่น เป็นธรรมชาติ</strong> ยิ่งใช้งานนานยิ่งดูมีคุณค่าและคลาสสิก</li>
+              <li><strong>ออกแบบและซ่อมแต่งได้อิสระ</strong> ทำบานลูกฟัก บานเกล็ด หรือขัดทำสีใหม่ได้</li>
+              <li><strong>เป็นฉนวนกันความร้อนตามธรรมชาติ</strong> <em>(แนะนำติดตั้งใต้ชายคาหรือเคลือบกันแดดฝน)</em></li>
+            </ul>
+          </button>
+
+          <button type="button" class="opening-card" data-val="เหล็ก">
+            <div class="opening-top">
+              <div class="vis-thumb" data-svg="op-steel"></div>
+              <div>
+                <div class="opening-name">เหล็ก (Steel Frame)</div>
+                <div class="opening-tag">โปรไฟล์บางเฉียบ · คมเท่ · แข็งแรงสูง</div>
+              </div>
+            </div>
+            <ul class="opening-pros">
+              <li><strong>รับน้ำหนักกระจกบานใหญ่ได้สูงมาก</strong> แต่ทำเฟรมได้บางเฉียบที่สุด</li>
+              <li><strong>มั่นคงปลอดภัยสูง</strong> ดัดโค้งหรือออกแบบลวดลายเฉพาะ (Custom) ได้สวย</li>
+              <li><strong>เข้ากับสไตล์ Loft &amp; Modern</strong> <em>(ควรชุบกันสนิมและอบสี Powder Coat)</em></li>
+            </ul>
+          </button>
+
+          <button type="button" class="opening-card full-span" data-val="ยังไม่แน่ใจ ให้สถาปนิกแนะนำ">
+            <div class="opening-top" style="border-bottom:0">
+              <div class="vis-thumb" data-svg="op-unsure"></div>
+              <div>
+                <div class="opening-name">ยังไม่แน่ใจ ให้สถาปนิกช่วยแนะนำ</div>
+                <div class="opening-tag" style="color:var(--muted)">ให้สถาปนิกช่วยเลือกหรือผสมวัสดุให้คุ้มค่าที่สุด เช่น ประตูหลักไม้จริง + หน้าต่างอะลูมิเนียม/UPVC ตามงบและทิศแดดลม</div>
+              </div>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <div class="field" style="margin-bottom:16px">
+        <label>โทนสีกรอบที่ชอบ</label>
+        <div class="chips" data-multi="frameColors">
+          <button type="button" class="chip" data-val="สีดำด้าน">สีดำด้าน</button>
+          <button type="button" class="chip" data-val="สีขาว">สีขาว</button>
+          <button type="button" class="chip" data-val="สีเทา / ชาเข้ม">สีเทา / ชาเข้ม</button>
+          <button type="button" class="chip" data-val="ลายไม้ / สีไม้ธรรมชาติ">ลายไม้ / สีไม้ธรรมชาติ</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="openingsNote">ความต้องการเพิ่มเติมเรื่องประตู-หน้าต่าง</label>
+        <input id="openingsNote" class="input" type="text" placeholder="เช่น บานเลื่อนขนาดใหญ่เปิดเชื่อมสวน, กระจกตัดแสง, มุ้งจีบ">
+      </div>
+    </section>
+
+    <!-- 06: Lifestyle & Residents -->
+    <section class="card" id="sec-lifestyle">
+      <div class="card-head">
+        <div>
+          <span class="step-num">06</span>
+          <h2 class="card-title">ผู้อยู่อาศัยและไลฟ์สไตล์</h2>
+        </div>
+        <p class="card-hint">ช่วยให้สถาปนิกวางผังบ้านให้เข้ากับการใช้ชีวิตจริงของทุกคนในบ้านค่ะ</p>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;background:var(--input);border:1px solid var(--border);border-radius:6px;margin-bottom:18px">
+        <div>
+          <div style="font-size:15px">จำนวนสมาชิกที่อยู่อาศัยในบ้าน</div>
+          <div style="font-size:12px;color:var(--muted)">นับรวมผู้ใหญ่ เด็ก และผู้สูงอายุ</div>
+        </div>
+        <div class="stepper">
+          <button type="button" class="step-btn" id="resMinus" aria-label="ลดจำนวนสมาชิก">−</button>
+          <span class="step-val" id="resVal">3</span>
+          <button type="button" class="step-btn" id="resPlus" aria-label="เพิ่มจำนวนสมาชิก">+</button>
+          <span style="font-size:13px;color:var(--muted);margin-left:4px">คน</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>ความต้องการพิเศษ / ไลฟ์สไตล์ (เลือกได้หลายข้อ)</label>
+        <div class="chips" data-multi="lifestyles">
+          <button type="button" class="chip" data-val="มีผู้สูงอายุ (ต้องการห้องนอนชั้นล่าง)">มีผู้สูงอายุ (ห้องนอนชั้นล่าง)</button>
+          <button type="button" class="chip" data-val="รองรับรถเข็น / ทางลาด (Universal Design)">รองรับรถเข็น / ทางลาด</button>
+          <button type="button" class="chip" data-val="มีสัตว์เลี้ยง (สุนัข / แมว)">มีสัตว์เลี้ยง</button>
+          <button type="button" class="chip" data-val="ทำอาหารหนัก (แยกครัวไทยปิด)">ทำอาหารหนัก (แยกครัวไทย)</button>
+          <button type="button" class="chip" data-val="ทำงานที่บ้าน (Work from Home)">ทำงานที่บ้าน (WFH)</button>
+          <button type="button" class="chip" data-val="ต้องการสระว่ายน้ำ">ต้องการสระว่ายน้ำ</button>
+          <button type="button" class="chip" data-val="ต้องการสวน / คอร์ตกลางบ้าน">สวน / คอร์ตกลางบ้าน</button>
+          <button type="button" class="chip" data-val="เผื่อพื้นที่ลิฟต์บ้านในอนาคต">เผื่อลิฟต์บ้านในอนาคต</button>
+          <button type="button" class="chip" data-val="ห้องแม่บ้านแยกโซน">ห้องแม่บ้านแยกโซน</button>
+          <button type="button" class="chip" data-val="เน้นประหยัดพลังงาน / รับลมธรรมชาติ">เน้นรับลม-ประหยัดพลังงาน</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 07: Budget, Timeline & Mood -->
+    <section class="card" id="sec-budget">
+      <div class="card-head">
+        <div>
+          <span class="step-num">07</span>
+          <h2 class="card-title">งบประมาณ กรอบเวลา และโทนสี</h2>
+        </div>
+        <p class="card-hint">ช่วยประเมินขอบเขตและขนาดพื้นที่ให้เหมาะกับงบประมาณตั้งแต่เริ่มต้นค่ะ</p>
+      </div>
+
+      <div class="field" style="margin-bottom:18px">
+        <label>งบประมาณก่อสร้างโดยประมาณ</label>
+        <div class="chips" data-single="budget">
+          <button type="button" class="chip" data-val="ต่ำกว่า 3 ล้านบาท">ต่ำกว่า 3 ล้าน</button>
+          <button type="button" class="chip" data-val="3 – 5 ล้านบาท">3 – 5 ล้าน</button>
+          <button type="button" class="chip" data-val="5 – 10 ล้านบาท">5 – 10 ล้าน</button>
+          <button type="button" class="chip" data-val="10 – 20 ล้านบาท">10 – 20 ล้าน</button>
+          <button type="button" class="chip" data-val="20 ล้านบาทขึ้นไป">20 ล้านขึ้นไป</button>
+          <button type="button" class="chip" data-val="ยังไม่กำหนด / ขอคำปรึกษา">ยังไม่กำหนด</button>
+        </div>
+      </div>
+
+      <div class="field" style="margin-bottom:18px">
+        <label>ช่วงเวลาที่วางแผนจะเริ่มก่อสร้าง</label>
+        <div class="chips" data-single="timeline">
+          <button type="button" class="chip" data-val="ภายใน 3 เดือน">ภายใน 3 เดือน</button>
+          <button type="button" class="chip" data-val="3 – 6 เดือน">3 – 6 เดือน</button>
+          <button type="button" class="chip" data-val="6 – 12 เดือน">6 – 12 เดือน</button>
+          <button type="button" class="chip" data-val="มากกว่า 1 ปี">มากกว่า 1 ปี</button>
+          <button type="button" class="chip" data-val="อยู่ในช่วงศึกษาข้อมูล">อยู่ในช่วงศึกษาข้อมูล</button>
+        </div>
+      </div>
+
+      <div class="field" style="margin-bottom:18px">
+        <label>โทนสีและบรรยากาศที่ชอบ (เลือกได้หลายข้อ)</label>
+        <div class="chips" data-multi="tones">
+          <button type="button" class="chip" data-val="ขาว-ไม้ อบอุ่น (Warm Minimal)">ขาว-ไม้ อบอุ่น</button>
+          <button type="button" class="chip" data-val="เอิร์ธโทน / ครีม-เบจ">เอิร์ธโทน / ครีม-เบจ</button>
+          <button type="button" class="chip" data-val="เทา-ดำ สุขุม (Modern Dark)">เทา-ดำ สุขุม</button>
+          <button type="button" class="chip" data-val="ปูนเปลือย-ไม้ (Raw / Loft)">ปูนเปลือย-ไม้</button>
+          <button type="button" class="chip" data-val="สว่างโปร่ง เน้นแสงธรรมชาติ">สว่างโปร่ง แสงธรรมชาติ</button>
+        </div>
+      </div>
+
+      <div class="field-grid">
+        <div class="field full">
+          <label for="refLinks">ลิงก์ภาพเรฟเฟอเรนซ์ที่ชอบ (Pinterest / Instagram / อื่นๆ)</label>
+          <input id="refLinks" class="input" type="text" placeholder="วางลิงก์ภาพบ้านที่ชอบ (ถ้ามี)">
+        </div>
+        <div class="field full">
+          <label for="extraNotes">หมายเหตุ หรือความต้องการอื่นๆ เพิ่มเติม</label>
+          <textarea id="extraNotes" class="input" placeholder="เช่น อยากได้ฝ้าเพดานสูง Double Volume, ฮวงจุ้ยที่ต้องคำนึงถึง, ข้อจำกัดของที่ดิน ฯลฯ"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- 08: Pricing Packages -->
+    <section class="card" id="sec-pricing">
+      <div class="card-head">
+        <div>
+          <span class="step-num">08</span>
+          <h2 class="card-title">แพ็กเกจค่าออกแบบเบื้องต้น</h2>
+        </div>
+        <p class="card-hint">เลือกเงื่อนไขที่ต้องการ ระบบจะไฮไลต์แพ็กเกจที่ตรงกับพื้นที่บ้านจากหมวด 03 ให้อัตโนมัติค่ะ</p>
+      </div>
+
+      <div class="tier-switch" role="group" aria-label="เลือกเงื่อนไขแพ็กเกจ">
+        <button type="button" class="tier-btn" data-tier="arch" aria-pressed="false">
+          <strong>แบบที่ 1 · เฉพาะแบบสถาปัตยกรรม (ขออนุญาตพื้นฐาน)</strong>
+          <span>เหมาะกับบ้าน ≤ 149 ตร.ม. ยื่น อบต./เทศบาล หรือกรณีที่มีวิศวกรเองอยู่แล้ว</span>
+        </button>
+        <button type="button" class="tier-btn" data-tier="full" aria-pressed="true">
+          <strong>แบบที่ 2 · ครบชุดพร้อมสร้าง + วิศวกรเซ็น (กส. + กว.)</strong>
+          <span>แนะนำสำหรับบ้าน 150 ตร.ม. ขึ้นไป ครบพร้อมยื่นขออนุญาตและส่งผู้รับเหมา</span>
+        </button>
+      </div>
+
+      <div class="legal-note" id="legalNote" hidden>
+        <strong>หมายเหตุตาม พ.ร.บ.ควบคุมอาคาร:</strong> พื้นที่ใช้สอยรวมของคุณอยู่ที่ <strong id="legalAreaText">0 ตร.ม.</strong> (ตั้งแต่ 150 ตร.ม. ขึ้นไป) กฎหมายกำหนดให้ต้องมีทั้งสถาปนิก (กส.) และวิศวกร (กว.) เซ็นรับรองแบบเพื่อยื่นขออนุญาตค่ะ
+      </div>
+
+      <div class="pkg-grid" id="pkgGrid"></div>
+
+      <div class="pkg-scope" id="pkgScope"></div>
+
+      <div class="field" style="margin-top:18px">
+        <label>บริการเสริมที่สนใจเพิ่มเติม (เลือกได้หลายข้อ)</label>
+        <div class="chips" data-multi="addons">
+          <button type="button" class="chip" data-val="ทำ BOQ ประมาณราคา (ยื่นกู้ธนาคาร / คุมงบ)">ทำ BOQ ยื่นกู้ธนาคาร</button>
+          <button type="button" class="chip" data-val="ภาพ 3D Perspective คุณภาพสูง (VOBVAP)">ภาพ 3D คุณภาพสูง (VOBVAP)</button>
+          <button type="button" class="chip" data-val="ออกแบบตกแต่งภายใน (Interior)">ออกแบบภายใน (Interior)</button>
+          <button type="button" class="chip" data-val="บริการที่ปรึกษา / ตรวจงานก่อสร้าง">ที่ปรึกษา / ตรวจงานก่อสร้าง</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="no-print" style="display:flex;justify-content:flex-end">
+      <button type="button" class="btn-ghost" id="clearAllBtn">ล้างข้อมูลทั้งหมดเพื่อเริ่มใหม่</button>
+    </div>
+
+  </div>
+
+  <!-- Right Column: Live Summary & Send -->
+  <aside class="summary-panel" id="summarySection">
+    <div class="print-only">
+      <div style="font-size:18pt;font-weight:500;letter-spacing:.18em">ELM+ELM ARCHITECT</div>
+      <div style="font-size:10pt;color:#555">ใบสรุปความต้องการเบื้องต้น (Project Brief) · โทร 093 615 6348 · LINE: amelean33</div>
+    </div>
+
+    <p class="eyebrow" style="margin-bottom:8px">SUMMARY · ใบสรุปความต้องการ</p>
+    <h2 class="summary-title">ทบทวนและส่งให้สถาปนิก</h2>
+    <p class="summary-sub">ข้อความจะอัปเดตอัตโนมัติตามที่คุณเลือก กดส่งทาง LINE หรือเพจ Facebook ระบบจะคัดลอกข้อความให้พร้อมวางในแชททันทีค่ะ</p>
+
+    <pre class="summary-pre" id="summaryPreview"></pre>
+
+    <div class="action-stack">
+      <button type="button" class="btn-line" id="sendLineBtn">
+        <span>ส่งสรุปทาง LINE (ID: amelean33)</span>
+      </button>
+      <button type="button" class="btn-fb" id="sendFbBtn">
+        <span>ส่งสรุปทางเพจ Facebook (Elmelmarchitect)</span>
+      </button>
+      <div class="btn-row">
+        <button type="button" class="btn-primary" id="copyBtn">คัดลอกข้อความ</button>
+        <button type="button" class="btn-outline" id="printBtn">พิมพ์ / PDF</button>
+      </div>
+    </div>
+
+    <div class="contact-mini">
+      <div><strong>elm+elm architect</strong> · กรุงเทพฯ</div>
+      <div>LINE ID: <a href="https://line.me/ti/p/~amelean33" target="_blank" rel="noopener">amelean33</a> · โทร: <a href="tel:+66936156348">093 615 6348</a></div>
+      <div>Facebook: <a href="https://www.facebook.com/share/1KG2oXFzTx/" target="_blank" rel="noopener">Elmelmarchitect</a></div>
+    </div>
+  </aside>
+</main>
+
+<div class="mobile-bar">
+  <div class="mb-area">
+    พื้นที่ใช้สอยโดยประมาณ
+    <strong id="mobileGrossVal">0 ตร.ม.</strong>
+  </div>
+  <a href="#summarySection">ดูสรุป &amp; ส่งข้อมูล</a>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  var STORAGE_KEY = 'elmelm_client_brief_v1';
+  var LINE_URL = 'https://line.me/ti/p/~amelean33';
+  var FB_URL = 'https://www.facebook.com/share/1KG2oXFzTx/';
+
+  // Semi-vector architectural illustrations (Styles, Roofs, Doors & Windows)
+  var SVG_BASE_ST = '<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#262420"/><stop offset="100%" stop-color="#171613"/></linearGradient><linearGradient id="glow" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#E5D3B3" stop-opacity=".42"/><stop offset="100%" stop-color="#C9B9A1" stop-opacity=".14"/></linearGradient><linearGradient id="wood" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#9A7B56"/><stop offset="100%" stop-color="#755A3C"/></linearGradient></defs><rect width="160" height="100" fill="url(#sky)"/><line x1="8" y1="84" x2="152" y2="84" stroke="#C9B9A1" stroke-opacity=".35" stroke-width="1"/>';
+  var SVGS = {
+    // 13 House Styles + Unsure (viewBox 0 0 160 100)
+    'st-modern': SVG_BASE_ST +
+      '<rect x="26" y="48" width="96" height="36" fill="#2B2925" stroke="#ECE8E1" stroke-width="1.2"/>' +
+      '<rect x="44" y="24" width="84" height="26" fill="#35322D" stroke="#ECE8E1" stroke-width="1.3"/>' +
+      '<rect x="38" y="21" width="94" height="4" fill="#C9B9A1"/>' +
+      '<rect x="52" y="30" width="66" height="15" fill="url(#glow)" stroke="#C9B9A1" stroke-width="1"/>' +
+      '<line x1="74" y1="30" x2="74" y2="45" stroke="#ECE8E1" stroke-width=".9"/><line x1="96" y1="30" x2="96" y2="45" stroke="#ECE8E1" stroke-width=".9"/>' +
+      '<rect x="34" y="56" width="44" height="28" fill="url(#glow)" stroke="#C9B9A1" stroke-width="1"/>' +
+      '<rect x="88" y="58" width="24" height="26" fill="#1E1D1A" stroke="#ECE8E1" stroke-width="1"/>' +
+      '<circle cx="136" cy="70" r="9" fill="#3B4236" opacity=".8"/><line x1="136" y1="76" x2="136" y2="84" stroke="#8F7558" stroke-width="1.5"/>',
+
+    'st-minimal': SVG_BASE_ST +
+      '<rect x="36" y="32" width="88" height="52" fill="#3A3732" stroke="#ECE8E1" stroke-width="1.2"/>' +
+      '<rect x="36" y="32" width="88" height="3" fill="#ECE8E1"/>' +
+      '<rect x="48" y="44" width="28" height="14" fill="url(#glow)" stroke="#ECE8E1" stroke-width=".9"/>' +
+      '<rect x="92" y="54" width="18" height="30" fill="#23211E" stroke="#C9B9A1" stroke-width="1"/>' +
+      '<line x1="20" y1="84" x2="20" y2="62" stroke="#8F7558" stroke-width="1.3"/>' +
+      '<ellipse cx="20" cy="58" rx="7" ry="11" fill="#3E4539" opacity=".85"/>',
+
+    'st-muji': SVG_BASE_ST +
+      '<polygon points="24,48 80,22 136,48" fill="#3A3630" stroke="#ECE8E1" stroke-width="1.2"/>' +
+      '<rect x="32" y="48" width="96" height="36" fill="#34312C" stroke="#ECE8E1" stroke-width="1.2"/>' +
+      '<rect x="32" y="48" width="96" height="5" fill="url(#wood)"/>' +
+      '<rect x="44" y="57" width="46" height="27" fill="url(#glow)" stroke="#C9B9A1" stroke-width="1"/>' +
+      '<line x1="59" y1="57" x2="59" y2="84" stroke="#C9B9A1" stroke-width=".8"/><line x1="74" y1="57" x2="74" y2="84" stroke="#C9B9A1" stroke-width=".8"/>' +
+      '<rect x="98" y="59" width="20" height="25" fill="url(#wood)" stroke="#ECE8E1" stroke-width="1"/>' +
+      '<rect x="26" y="81" width="108" height="3" fill="#8F7558"/>',
+
+    'st-japandi': SVG_BASE_ST +
+      '<polygon points="18,46 78,28 142,46" fill="#2D2B27" stroke="#C9B9A1" stroke-width="1.2"/>' +
+      '<rect x="28" y="46" width="104" height="38" fill="#292723" stroke="#ECE8E1" stroke-width="1.1"/>' +
+      '<rect x="34" y="52" width="32" height="32" fill="url(#wood)" opacity=".85"/>' +
+      '<g stroke="#1E1D1A" stroke-width="1.2"><line x1="40" y1="52" x2="40" y2="84"/><line x1="46" y1="52" x2="46" y2="84"/><line x1="52" y1="52" x2="52" y2="84"/><line x1="58" y1="52" x2="58" y2="84"/></g>' +
+      '<rect x="74" y="54" width="50" height="30" fill="url(#glow)" stroke="#C9B9A1" stroke-width="1"/>' +
+      '<line x1="99" y1="54" x2="99" y2="84" stroke="#ECE8E1" stroke-width=".9"/>' +
+      '<ellipse cx="22" cy="80" rx="8" ry="4" fill="#4B4842"/>',
+
+    'st-tropical': SVG_BASE_ST +
+      '<polygon points="14,34 80,18 146,34" fill="#322F2A" stroke="#C9B9A1" stroke-width="1.2"/>' +
+      '<rect x="30" y="34" width="100" height="22" fill="#2B2925" stroke="#ECE8E1" stroke-width="1"/>' +
+      '<polygon points="12,56 148,56 142,52 18,52" fill="url(#wood)"/>' +
+      '<rect x="28" y="56" width="104" height="28" fill="#24221F" stroke="#ECE8E1" stroke-width="1.1"/>' +
+      '<rect x="38" y="38" width="84" height="14" fill="url(#glow)" stroke="#C9B9A1" stroke-width=".9"/>' +
+      '<rect x="44" y="61" width="72" height="23" fill="url(#glow)" stroke="#C9B9A1" stroke-width="1"/>' +
+      '<path d="M138,84 L138,60 M138,62 Q146,56 150,60 M138,62 Q130,56 126,60 M138,66 Q147,63 151,68" stroke="#5E6E52" stroke-width="1.5" fill="none"/>',
+
+    'st-nordic': SVG_BASE_ST +
+      '<polygon points="34,54 80,14 126,54" fill="#33302B" stroke="#ECE8E1" stroke-width="1.3"/>' +
+      '<rect x="34" y="54" width="92" height="30" fill="#2B2925" stroke="#ECE8E1" stroke-width="1.2"/>' +
+      '<polygon points="56,50 80,26 104,50" fill="url(#glow)" stroke="#C9B9A1" stroke-width="1"/>' +
+      '<line x1="80" y1="26" x2="80" y2="50" stroke="#ECE8E1" stroke-width="1"/>' +
+      '<rect x="48" y="60" width="26" height="24" fill="url(#glow)" stroke="#C9B9A1" stroke-width="1"/>' +
+      '<rect x="86" y="60" width="26" height="24" fill="url(#glow)" stroke="#C9B9A1" stroke-width="1"/>' +
+      '<polygon points="18,84 24,58 30,84" fill="#3D4638"/>',
+
+    'st-contemp': SVG_BASE_ST +
+      '<polygon points="24,42 54,24 106,24 136,42" fill="#34312C" stroke="#C9B9A1" stroke-width="1.2"/>' +
+      '<rect x="32" y="42" width="96" height="42" fill="#2C2A26" stroke="#ECE8E1" stroke-width="1.1"/>' +
+      '<rect x="26" y="60" width="54" height="3" fill="#C9B9A1"/>' +
+      '<rect x="40" y="46" width="32" height="12" fill="url(#glow)" stroke="#C9B9A1" stroke-width=".9"/>' +
+      '<rect x="86" y="46" width="32" height="12" fill="url(#glow)" stroke="#C9B9A1" stroke-width=".9"/>' +
+      '<rect x="42" y="65" width="30" height="19" fill="url(#glow)" stroke="#C9B9A1" stroke-width=".9"/>' +
+      '<rect x="86" y="64" width="30" height="20" fill="#201E1B" stroke="#ECE8E1" stroke-width="1"/>',
+
+    'st-luxury': SVG_BASE_ST +
+      '<rect x="18" y="22" width="124" height="62" fill="#2A2824" stroke="#ECE8E1" stroke-width="1.2"/>' +
+      '<rect x="14" y="19" width="132" height="4" fill="#C9B9A1"/>' +
+      '<rect x="52" y="28" width="56" height="56" fill="url(#glow)" stroke="#C9B9A1" stroke-width="1.2"/>' +
+      '<line x1="80" y1="28" x2="80" y2="84" stroke="#ECE8E1" stroke-width="1"/><line x1="52" y1="54" x2="108" y2="54" stroke="#ECE8E1" stroke-width="1"/>' +
+      '<rect x="24" y="30" width="20" height="20" fill="url(#glow)" stroke="#C9B9A1" stroke-width=".9"/>' +
+      '<rect x="116" y="30" width="20" height="20" fill="url(#glow)" stroke="#C9B9A1" stroke-width=".9"/>' +
+      '<rect x="28" y="84" width="104" height="6" fill="#465A63" opacity=".55"/>',
+
+    'st-loft': SVG_BASE_ST +
+      '<polygon points="24,34 134,20 134,34" fill="#32302C" stroke="#C9B9A1" stroke-width="1.2"/>' +
+      '<rect x="26" y="34" width="108" height="50" fill="#2C2A27" stroke="#ECE8E1" stroke-width="1.2"/>' +
+      '<g stroke="#ECE8E1" stroke-opacity=".22" stroke-width=".8"><line x1="26" y1="48" x2="134" y2="48"/><line x1="26" y1="62" x2="134" y2="62"/></g>' +
+      '<rect x="38" y="42" width="44" height="36" fill="url(#glow)" stroke="#161513" stroke-width="2"/>' +
+      '<g stroke="#161513" stroke-width="1.3"><line x1="53" y1="42" x2="53" y2="78"/><line x1="67" y1="42" x2="67" y2="78"/><line x1="38" y1="54" x2="82" y2="54"/><line x1="38" y1="66" x2="82" y2="66"/></g>' +
+      '<rect x="94" y="46" width="28" height="38" fill="#1F1E1B" stroke="#C9B9A1" stroke-width="1.1"/>',
+
+    'st-classic': SVG_BASE_ST +
+      '<polygon points="24,38 80,18 136,38" fill="#36332E" stroke="#ECE8E1" stroke-width="1.2"/>' +
+      '<rect x="28" y="38" width="104" height="46" fill="#2E2C28" stroke="#ECE8E1" stroke-width="1.2"/>' +
+      '<rect x="24" y="36" width="112" height="4" fill="#C9B9A1"/>' +
+      '<g stroke="#C9B9A1" stroke-width="2.2"><line x1="40" y1="40" x2="40" y2="84"/><line x1="62" y1="40" x2="62" y2="84"/><line x1="98" y1="40" x2="98" y2="84"/><line x1="120" y1="40" x2="120" y2="84"/></g>' +
+      '<path d="M70,84 L70,58 A10,10 0 0,1 90,58 L90,84 Z" fill="url(#glow)" stroke="#ECE8E1" stroke-width="1.1"/>' +
+      '<path d="M46,66 L46,52 A5,5 0 0,1 56,52 L56,66 Z" fill="url(#glow)" stroke="#C9B9A1" stroke-width=".9"/>' +
+      '<path d="M104,66 L104,52 A5,5 0 0,1 114,52 L114,66 Z" fill="url(#glow)" stroke="#C9B9A1" stroke-width=".9"/>',
+
+    'st-midcentury': SVG_BASE_ST +
+      '<polygon points="18,36 74,46 142,22 142,28 74,51 18,41" fill="#C9B9A1"/>' +
+      '<polygon points="24,41 74,50 134,29 134,84 24,84" fill="#2C2A26" stroke="#ECE8E1" stroke-width="1.1"/>' +
+      '<polygon points="78,51 128,34 128,46 78,60" fill="url(#glow)" stroke="#C9B9A1" stroke-width=".9"/>' +
+      '<rect x="34" y="54" width="38" height="30" fill="url(#glow)" stroke="#C9B9A1" stroke-width="1"/>' +
+      '<rect x="84" y="60" width="40" height="24" fill="url(#wood)" opacity=".85"/>' +
+      '<circle cx="94" cy="68" r="2.5" fill="#1E1D1A"/><circle cx="104" cy="68" r="2.5" fill="#1E1D1A"/><circle cx="114" cy="68" r="2.5" fill="#1E1D1A"/>',
+
+    'st-cottage': SVG_BASE_ST +
+      '<rect x="108" y="18" width="10" height="24" fill="#3B3732" stroke="#ECE8E1" stroke-width="1"/>' +
+      '<polygon points="24,52 80,18 136,52" fill="#35312C" stroke="#C9B9A1" stroke-width="1.2"/>' +
+      '<rect x="32" y="52" width="96" height="32" fill="#2E2B27" stroke="#ECE8E1" stroke-width="1.1"/>' +
+      '<polygon points="68,42 80,32 92,42" fill="#2E2B27" stroke="#ECE8E1" stroke-width="1"/><rect x="74" y="42" width="12" height="10" fill="url(#glow)" stroke="#C9B9A1" stroke-width=".9"/>' +
+      '<path d="M72,84 L72,66 A8,8 0 0,1 88,66 L88,84 Z" fill="url(#wood)" stroke="#ECE8E1" stroke-width="1"/>' +
+      '<rect x="42" y="60" width="20" height="15" fill="url(#glow)" stroke="#ECE8E1" stroke-width=".9"/><line x1="52" y1="60" x2="52" y2="75" stroke="#ECE8E1" stroke-width=".8"/>' +
+      '<rect x="98" y="60" width="20" height="15" fill="url(#glow)" stroke="#ECE8E1" stroke-width=".9"/><line x1="108" y1="60" x2="108" y2="75" stroke="#ECE8E1" stroke-width=".8"/>',
+
+    'st-thai': SVG_BASE_ST +
+      '<polygon points="26,38 80,14 134,38" fill="#3A342C" stroke="#C9B9A1" stroke-width="1.2"/>' +
+      '<polygon points="14,54 34,38 126,38 146,54" fill="#2E2A25" stroke="#C9B9A1" stroke-width="1.1"/>' +
+      '<rect x="34" y="54" width="92" height="18" fill="url(#wood)" opacity=".85" stroke="#ECE8E1" stroke-width="1"/>' +
+      '<rect x="46" y="57" width="26" height="12" fill="url(#glow)" stroke="#ECE8E1" stroke-width=".9"/>' +
+      '<rect x="88" y="57" width="26" height="12" fill="url(#glow)" stroke="#ECE8E1" stroke-width=".9"/>' +
+      '<g stroke="#C9B9A1" stroke-width="2"><line x1="40" y1="72" x2="40" y2="84"/><line x1="66" y1="72" x2="66" y2="84"/><line x1="94" y1="72" x2="94" y2="84"/><line x1="120" y1="72" x2="120" y2="84"/></g>' +
+      '<line x1="28" y1="72" x2="132" y2="72" stroke="#ECE8E1" stroke-width="1.2"/>',
+
+    'st-unsure': SVG_BASE_ST +
+      '<circle cx="80" cy="48" r="24" fill="none" stroke="#C9B9A1" stroke-dasharray="3 3" stroke-width="1.2"/>' +
+      '<path d="M62,62 L80,26 L98,62" fill="none" stroke="#ECE8E1" stroke-width="1.5"/>' +
+      '<line x1="68" y1="50" x2="92" y2="50" stroke="#C9B9A1" stroke-width="1.2"/>' +
+      '<circle cx="80" cy="26" r="3" fill="#C9B9A1"/>',
+
+    // 6 Roof Types (viewBox 0 0 160 90)
+    'rf-hip': '<rect width="160" height="90" fill="#181714"/><line x1="14" y1="76" x2="146" y2="76" stroke="#C9B9A1" stroke-opacity=".3"/>' +
+      '<rect x="34" y="46" width="92" height="30" fill="#262420" stroke="#ECE8E1" stroke-opacity=".5" stroke-width="1"/>' +
+      '<polygon points="22,48 54,22 106,22 138,48" fill="#3B362E" stroke="#C9B9A1" stroke-width="1.5"/>' +
+      '<polygon points="106,22 138,48 118,48" fill="#2C2822" stroke="#C9B9A1" stroke-width="1.1"/>' +
+      '<line x1="54" y1="22" x2="42" y2="48" stroke="#C9B9A1" stroke-opacity=".6" stroke-width="1"/>' +
+      '<line x1="54" y1="22" x2="106" y2="22" stroke="#ECE8E1" stroke-width="1.8"/>',
+
+    'rf-gable': '<rect width="160" height="90" fill="#181714"/><line x1="14" y1="76" x2="146" y2="76" stroke="#C9B9A1" stroke-opacity=".3"/>' +
+      '<rect x="34" y="46" width="92" height="30" fill="#262420" stroke="#ECE8E1" stroke-opacity=".5" stroke-width="1"/>' +
+      '<polygon points="22,48 80,16 138,48" fill="#3B362E" stroke="#C9B9A1" stroke-width="1.5"/>' +
+      '<polygon points="34,46 80,22 126,46" fill="#2A2824" stroke="#ECE8E1" stroke-opacity=".5" stroke-width="1"/>' +
+      '<polyline points="20,49 80,15 140,49" fill="none" stroke="#ECE8E1" stroke-width="1.8"/>',
+
+    'rf-leanto': '<rect width="160" height="90" fill="#181714"/><line x1="14" y1="76" x2="146" y2="76" stroke="#C9B9A1" stroke-opacity=".3"/>' +
+      '<polygon points="34,46 126,28 126,76 34,76" fill="#262420" stroke="#ECE8E1" stroke-opacity=".5" stroke-width="1"/>' +
+      '<polygon points="22,48 138,24 138,30 22,54" fill="#C9B9A1" stroke="#ECE8E1" stroke-width="1"/>' +
+      '<rect x="52" y="54" width="56" height="22" fill="#C9B9A1" fill-opacity=".14" stroke="#C9B9A1" stroke-opacity=".5"/>',
+
+    'rf-flat': '<rect width="160" height="90" fill="#181714"/><line x1="14" y1="76" x2="146" y2="76" stroke="#C9B9A1" stroke-opacity=".3"/>' +
+      '<rect x="30" y="34" width="100" height="42" fill="#262420" stroke="#ECE8E1" stroke-opacity=".55" stroke-width="1"/>' +
+      '<rect x="24" y="28" width="112" height="7" fill="#C9B9A1" stroke="#ECE8E1" stroke-width="1"/>' +
+      '<line x1="36" y1="22" x2="124" y2="22" stroke="#C9B9A1" stroke-dasharray="2 2" stroke-opacity=".7"/>' +
+      '<line x1="36" y1="22" x2="36" y2="28" stroke="#C9B9A1"/><line x1="124" y1="22" x2="124" y2="28" stroke="#C9B9A1"/>',
+
+    'rf-mixed': '<rect width="160" height="90" fill="#181714"/><line x1="14" y1="76" x2="146" y2="76" stroke="#C9B9A1" stroke-opacity=".3"/>' +
+      '<rect x="28" y="46" width="54" height="30" fill="#262420" stroke="#ECE8E1" stroke-opacity=".5"/>' +
+      '<polygon points="22,46 55,22 88,46" fill="#3B362E" stroke="#C9B9A1" stroke-width="1.4"/>' +
+      '<rect x="78" y="36" width="54" height="40" fill="#2D2B27" stroke="#ECE8E1" stroke-opacity=".6"/>' +
+      '<rect x="74" y="32" width="62" height="5" fill="#C9B9A1"/>',
+
+    'rf-unsure': '<rect width="160" height="90" fill="#181714"/>' +
+      '<polygon points="34,54 80,24 126,54" fill="none" stroke="#C9B9A1" stroke-dasharray="4 3" stroke-width="1.4"/>' +
+      '<line x1="42" y1="62" x2="118" y2="62" stroke="#ECE8E1" stroke-opacity=".5" stroke-width="1.2"/>' +
+      '<text x="80" y="52" text-anchor="middle" fill="#C9B9A1" font-size="16" font-weight="500">?</text>',
+
+    // 5 Door & Window Materials (viewBox 0 0 140 90)
+    'op-alu': '<rect width="140" height="90" fill="#151412"/>' +
+      '<rect x="18" y="14" width="104" height="62" fill="#2A3236" fill-opacity=".45" stroke="#ECE8E1" stroke-width="2.2"/>' +
+      '<rect x="22" y="18" width="46" height="54" fill="#C9B9A1" fill-opacity=".14" stroke="#A8A196" stroke-width="1.5"/>' +
+      '<rect x="72" y="18" width="46" height="54" fill="#C9B9A1" fill-opacity=".22" stroke="#ECE8E1" stroke-width="1.5"/>' +
+      '<line x1="28" y1="64" x2="46" y2="26" stroke="#ECE8E1" stroke-opacity=".28" stroke-width="1.2"/>' +
+      '<rect x="65" y="40" width="2.5" height="12" rx="1" fill="#C9B9A1"/>',
+
+    'op-upvc': '<rect width="140" height="90" fill="#151412"/>' +
+      '<rect x="18" y="12" width="104" height="66" rx="2" fill="#32383B" fill-opacity=".45" stroke="#ECE8E1" stroke-width="5"/>' +
+      '<rect x="23" y="17" width="94" height="56" fill="none" stroke="#C9B9A1" stroke-width="1.2" stroke-dasharray="2 1"/>' +
+      '<line x1="70" y1="14" x2="70" y2="76" stroke="#ECE8E1" stroke-width="4.5"/>' +
+      '<path d="M84,38 Q92,45 84,52 M90,34 Q101,45 90,56" fill="none" stroke="#C9B9A1" stroke-width="1.3" opacity=".85"/>' +
+      '<line x1="80" y1="54" x2="98" y2="36" stroke="#C9B9A1" stroke-width="1.3"/>',
+
+    'op-wood': '<rect width="140" height="90" fill="#151412"/>' +
+      '<rect x="22" y="10" width="96" height="70" fill="#6E5338" stroke="#C9B9A1" stroke-width="1.6"/>' +
+      '<rect x="30" y="18" width="36" height="24" fill="#8A6947" stroke="#473422" stroke-width="1.2"/>' +
+      '<rect x="74" y="18" width="36" height="24" fill="#8A6947" stroke="#473422" stroke-width="1.2"/>' +
+      '<rect x="30" y="48" width="36" height="24" fill="#8A6947" stroke="#473422" stroke-width="1.2"/>' +
+      '<rect x="74" y="48" width="36" height="24" fill="#8A6947" stroke="#473422" stroke-width="1.2"/>' +
+      '<circle cx="67" cy="46" r="2.2" fill="#ECE8E1"/><circle cx="73" cy="46" r="2.2" fill="#ECE8E1"/>',
+
+    'op-steel': '<rect width="140" height="90" fill="#151412"/>' +
+      '<rect x="18" y="12" width="104" height="66" fill="#C9B9A1" fill-opacity=".16" stroke="#ECE8E1" stroke-width="1.6"/>' +
+      '<g stroke="#ECE8E1" stroke-width="1.2">' +
+        '<line x1="44" y1="12" x2="44" y2="78"/><line x1="70" y1="12" x2="70" y2="78"/><line x1="96" y1="12" x2="96" y2="78"/>' +
+        '<line x1="18" y1="34" x2="122" y2="34"/><line x1="18" y1="56" x2="122" y2="56"/>' +
+      '</g>',
+
+    'op-unsure': '<rect width="140" height="90" fill="#151412"/>' +
+      '<rect x="24" y="16" width="92" height="58" fill="none" stroke="#C9B9A1" stroke-dasharray="4 3" stroke-width="1.4"/>' +
+      '<line x1="70" y1="16" x2="70" y2="74" stroke="#ECE8E1" stroke-opacity=".45" stroke-dasharray="3 3"/>' +
+      '<text x="70" y="51" text-anchor="middle" fill="#C9B9A1" font-size="18" font-weight="500">?</text>'
+  };
+
+  document.querySelectorAll('.vis-thumb[data-svg]').forEach(function(el){
+    var key = el.getAttribute('data-svg');
+    var inner = SVGS[key];
+    if (!inner) return;
+    inner = inner
+      .replace(/id="sky"/g, 'id="sky-' + key + '"').replace(/url\(#sky\)/g, 'url(#sky-' + key + ')')
+      .replace(/id="glow"/g, 'id="glow-' + key + '"').replace(/url\(#glow\)/g, 'url(#glow-' + key + ')')
+      .replace(/id="wood"/g, 'id="wood-' + key + '"').replace(/url\(#wood\)/g, 'url(#wood-' + key + ')');
+    var vb = key.indexOf('st-') === 0 ? '0 0 160 100' : (key.indexOf('rf-') === 0 ? '0 0 160 90' : '0 0 140 90');
+    el.innerHTML = '<svg viewBox="' + vb + '" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + inner + '</svg>';
+  });
+
+  var DEFAULT_ROOMS = [
+    { id:'master',   name:'ห้องนอนใหญ่ (Master Bedroom)', unit:'ห้อง', count:1, w:4.0, l:5.0 },
+    { id:'bedroom',  name:'ห้องนอนทั่วไป',               unit:'ห้อง', count:2, w:3.5, l:4.0 },
+    { id:'bath',     name:'ห้องน้ำ',                     unit:'ห้อง', count:3, w:2.0, l:2.5 },
+    { id:'living',   name:'ห้องรับแขก / นั่งเล่น',        unit:'ห้อง', count:1, w:4.0, l:5.0 },
+    { id:'dining',   name:'ห้องทานอาหาร',                unit:'ห้อง', count:1, w:3.5, l:4.0 },
+    { id:'kitchen',  name:'ห้องครัวไทย',                 unit:'ห้อง', count:1, w:3.0, l:3.5 },
+    { id:'pantry',   name:'Pantry / ครัวฝรั่ง',           unit:'จุด',  count:1, w:2.5, l:3.0 },
+    { id:'closet',   name:'Walk-in Closet',              unit:'ห้อง', count:1, w:2.5, l:3.5 },
+    { id:'study',    name:'ห้องทำงาน / อเนกประสงค์',      unit:'ห้อง', count:0, w:3.0, l:3.5 },
+    { id:'prayer',   name:'ห้องพระ',                     unit:'ห้อง', count:0, w:2.5, l:3.0 },
+    { id:'storage',  name:'ห้องเก็บของ',                 unit:'ห้อง', count:1, w:2.0, l:2.5 },
+    { id:'laundry',  name:'โซนซักล้าง',                  unit:'จุด',  count:1, w:2.0, l:3.0 },
+    { id:'parking',  name:'ที่จอดรถ',                    unit:'คัน',  count:2, w:3.0, l:5.5 }
+  ];
+
+  function cloneDefaultRooms(){
+    return DEFAULT_ROOMS.map(function(r){ return Object.assign({}, r); });
+  }
+
+  var state = {
+    clientName: '',
+    clientContact: '',
+    projectType: 'สร้างบ้านใหม่',
+    floors: '2 ชั้น',
+    landSize: '',
+    location: '',
+    styles: [],
+    styleOther: '',
+    rooms: cloneDefaultRooms(),
+    roofs: [],
+    roofOther: '',
+    openings: [],
+    frameColors: [],
+    openingsNote: '',
+    residents: 3,
+    lifestyles: [],
+    budget: '',
+    timeline: '',
+    tones: [],
+    refLinks: '',
+    extraNotes: '',
+    pkgTier: 'full',
+    addons: []
+  };
+
+  // Load saved state if present
+  try {
+    var saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      var parsed = JSON.parse(saved);
+      if (parsed && typeof parsed === 'object') {
+        Object.keys(state).forEach(function(k){
+          if (parsed[k] !== undefined) state[k] = parsed[k];
+        });
+      }
+    }
+  } catch (e) {}
+
+  function saveState(){
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  function fmtNum(n){
+    var v = Math.round(n * 100) / 100;
+    return Number.isInteger(v) ? String(v) : v.toFixed(1).replace(/\.0$/, '');
+  }
+
+  // Sync text inputs
+  var textIds = ['clientName','clientContact','landSize','location','styleOther','roofOther','openingsNote','refLinks','extraNotes'];
+  textIds.forEach(function(id){
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.value = state[id] || '';
+    el.addEventListener('input', function(){
+      state[id] = el.value;
+      updateSummary();
+      saveState();
+    });
+  });
+
+  // Sync single-select chip groups
+  document.querySelectorAll('[data-single]').forEach(function(group){
+    var key = group.getAttribute('data-single');
+    function refresh(){
+      group.querySelectorAll('[data-val]').forEach(function(btn){
+        btn.setAttribute('aria-pressed', btn.getAttribute('data-val') === state[key] ? 'true' : 'false');
+      });
+    }
+    refresh();
+    group.addEventListener('click', function(e){
+      var btn = e.target.closest('[data-val]');
+      if (!btn) return;
+      var val = btn.getAttribute('data-val');
+      state[key] = (state[key] === val) ? '' : val;
+      refresh();
+      updateSummary();
+      saveState();
+    });
+  });
+
+  // Sync multi-select groups
+  document.querySelectorAll('[data-multi]').forEach(function(group){
+    var key = group.getAttribute('data-multi');
+    function refresh(){
+      var arr = state[key] || [];
+      group.querySelectorAll('[data-val]').forEach(function(btn){
+        var on = arr.indexOf(btn.getAttribute('data-val')) !== -1;
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    }
+    refresh();
+    group.addEventListener('click', function(e){
+      var btn = e.target.closest('[data-val]');
+      if (!btn) return;
+      var val = btn.getAttribute('data-val');
+      var arr = state[key] || [];
+      var idx = arr.indexOf(val);
+      if (idx === -1) arr.push(val); else arr.splice(idx, 1);
+      state[key] = arr;
+      refresh();
+      updateSummary();
+      saveState();
+    });
+  });
+
+  // Residents stepper
+  var resVal = document.getElementById('resVal');
+  function renderResidents(){ resVal.textContent = state.residents; }
+  renderResidents();
+  document.getElementById('resMinus').addEventListener('click', function(){
+    if (state.residents > 1) { state.residents--; renderResidents(); updateSummary(); saveState(); }
+  });
+  document.getElementById('resPlus').addEventListener('click', function(){
+    if (state.residents < 30) { state.residents++; renderResidents(); updateSummary(); saveState(); }
+  });
+
+  // Rooms rendering
+  var roomListEl = document.getElementById('roomList');
+
+  function calcAreas(){
+    var net = 0;
+    state.rooms.forEach(function(r){
+      if (r.count > 0) net += r.count * (Number(r.w) || 0) * (Number(r.l) || 0);
+    });
+    var circ = net * 0.20;
+    var gross = net + circ;
+    return { net: net, circ: circ, gross: gross };
+  }
+
+  function updateAreaDisplays(){
+    var a = calcAreas();
+    document.getElementById('netAreaVal').textContent = fmtNum(a.net) + ' ตร.ม.';
+    document.getElementById('circAreaVal').textContent = fmtNum(a.circ) + ' ตร.ม.';
+    document.getElementById('grossAreaVal').textContent = fmtNum(a.gross) + ' ตร.ม.';
+    document.getElementById('mobileGrossVal').textContent = fmtNum(a.gross) + ' ตร.ม.';
+    renderPackages(a.gross);
+  }
+
+  // Pricing packages logic (2 tiers x A/B/C with auto-highlight)
+  var TIER_DATA = {
+    arch: {
+      label: 'แบบที่ 1 · เฉพาะแบบสถาปัตยกรรม (ขออนุญาตพื้นฐาน)',
+      scope: '<strong>สิ่งที่รวมในแบบที่ 1:</strong> ออกแบบแนวคิด · แบบสถาปัตยกรรมครบชุด (แปลน รูปด้าน รูปตัด ผังบริเวณ รายการประกอบแบบ) · ปรับแก้แบบ 2–3 ครั้ง · เซ็นรับรองสถาปนิก (กส.) <br><span style="opacity:.85">*ยังไม่รวมค่าวิศวกรโครงสร้าง/รายการคำนวณ/เซ็น กว. และ BOQ (เหมาะกับบ้านไม่เกิน 149 ตร.ม. หรือลูกค้าที่มีวิศวกรเอง)</span>',
+      pkgs: [
+        { code:'A', title:'แพ็กเกจ A', size:'บ้านไม่เกิน 149 ตร.ม.', price:'เริ่มต้น 18,000 บาท', note:'สำหรับรูปแบบไม่ซับซ้อน เหมาะยื่นขออนุญาต อบต./เทศบาล', min:0, max:149.99 },
+        { code:'B', title:'แพ็กเกจ B', size:'บ้าน 150 – 299 ตร.ม.', price:'เริ่มต้น 25,000 บาท', note:'เฉพาะงานสถาปัตยกรรม ราคาปรับตามพื้นที่และความซับซ้อน', min:150, max:299.99 },
+        { code:'C', title:'แพ็กเกจ C', size:'อาคาร / บ้าน 300 ตร.ม. ขึ้นไป', price:'พูดคุยเพื่อเสนอราคา', note:'ประเมินราคาตามขนาดพื้นที่ ฟังก์ชัน และความซับซ้อนของโครงการ (นัดคุยฟรี)', min:300, max:999999 }
+      ]
+    },
+    full: {
+      label: 'แบบที่ 2 · ครบชุดพร้อมสร้าง + วิศวกรเซ็นรับรอง (กส. + กว.)',
+      scope: '<strong>สิ่งที่รวมในแบบที่ 2:</strong> แบบสถาปัตยกรรมครบชุด · แบบวิศวกรรมโครงสร้างพร้อมรายการคำนวณ · แบบระบบไฟฟ้า-สุขาภิบาล · <strong>เซ็นรับรองทั้งสถาปนิก (กส.) และวิศวกร (กว.)</strong> · ภาพ 3D ภายนอกเบื้องต้น · ปรับแก้แบบ 2–3 ครั้ง',
+      pkgs: [
+        { code:'A', title:'แพ็กเกจ A', size:'บ้านไม่เกิน 149 ตร.ม.', price:'เริ่มต้น 28,000 บาท', note:'ครบชุดพร้อมเซ็น กส.+กว. สำหรับรูปแบบไม่ซับซ้อน', min:0, max:149.99 },
+        { code:'B', title:'แพ็กเกจ B', size:'บ้าน 150 – 299 ตร.ม.', price:'เริ่มต้น 45,000 บาท', note:'ครบชุดพร้อมเซ็น กส.+กว. ตาม พ.ร.บ.ควบคุมอาคาร', min:150, max:299.99 },
+        { code:'C', title:'แพ็กเกจ C', size:'อาคาร / บ้าน 300 ตร.ม. ขึ้นไป', price:'พูดคุยเพื่อเสนอราคา', note:'ประเมินราคาตามขนาดพื้นที่ ฟังก์ชัน และความซับซ้อนของโครงการ (นัดคุยฟรี)', min:300, max:999999 }
+      ]
+    }
+  };
+
+  function getMatchedPkg(gross){
+    var t = TIER_DATA[state.pkgTier] || TIER_DATA.full;
+    for (var i = 0; i < t.pkgs.length; i++) {
+      if (gross >= t.pkgs[i].min && gross <= t.pkgs[i].max) return t.pkgs[i];
+    }
+    return t.pkgs[t.pkgs.length - 1];
+  }
+
+  function renderPackages(gross){
+    var tier = TIER_DATA[state.pkgTier] || TIER_DATA.full;
+    document.querySelectorAll('[data-tier]').forEach(function(b){
+      b.setAttribute('aria-pressed', b.getAttribute('data-tier') === state.pkgTier ? 'true' : 'false');
+    });
+
+    var legalNote = document.getElementById('legalNote');
+    var legalAreaText = document.getElementById('legalAreaText');
+    if (legalNote) {
+      legalNote.hidden = gross < 150;
+      if (legalAreaText) legalAreaText.textContent = '~' + fmtNum(gross) + ' ตร.ม.';
+    }
+
+    var matched = getMatchedPkg(gross);
+    var grid = document.getElementById('pkgGrid');
+    if (!grid) return;
+    grid.innerHTML = tier.pkgs.map(function(p){
+      var isMatch = (gross > 0 && p.code === matched.code);
+      return '<div class="pkg-card' + (isMatch ? ' is-match' : '') + '">' +
+        (isMatch ? '<span class="pkg-badge">แนะนำสำหรับบ้าน ~' + fmtNum(gross) + ' ตร.ม.</span>' : '') +
+        '<div class="pkg-code">PACKAGE ' + p.code + '</div>' +
+        '<div class="pkg-size">' + p.size + '</div>' +
+        '<div class="pkg-price">' + p.price + '<small>ราคาเบื้องต้น (ประเมินจริงตามแบบ)</small></div>' +
+        '<div class="pkg-note">' + p.note + '</div>' +
+      '</div>';
+    }).join('');
+
+    var scopeEl = document.getElementById('pkgScope');
+    if (scopeEl) scopeEl.innerHTML = tier.scope;
+  }
+
+  document.querySelectorAll('[data-tier]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      state.pkgTier = btn.getAttribute('data-tier');
+      renderPackages(calcAreas().gross);
+      updateSummary();
+      saveState();
+    });
+  });
+
+  function renderRooms(){
+    roomListEl.innerHTML = '';
+    state.rooms.forEach(function(r, idx){
+      var row = document.createElement('div');
+      row.className = 'room-row ' + (r.count > 0 ? 'is-active' : 'is-zero');
+
+      var perRoom = (Number(r.w) || 0) * (Number(r.l) || 0);
+      var total = perRoom * r.count;
+
+      row.innerHTML =
+        '<div>' +
+          '<div class="room-name">' + escapeHtml(r.name) +
+            (r.custom ? '<button type="button" class="room-del" data-del="' + idx + '" title="ลบห้องนี้">✕</button>' : '') +
+          '</div>' +
+          '<div class="room-sub">มาตรฐาน ' + fmtNum(perRoom) + ' ตร.ม. / ' + escapeHtml(r.unit || 'ห้อง') + '</div>' +
+        '</div>' +
+        '<div class="stepper">' +
+          '<button type="button" class="step-btn" data-act="dec" data-idx="' + idx + '" aria-label="ลดจำนวน ' + escapeHtml(r.name) + '">−</button>' +
+          '<span class="step-val">' + r.count + '</span>' +
+          '<button type="button" class="step-btn" data-act="inc" data-idx="' + idx + '" aria-label="เพิ่มจำนวน ' + escapeHtml(r.name) + '">+</button>' +
+          '<span class="dim-unit">' + escapeHtml(r.unit || 'ห้อง') + '</span>' +
+        '</div>' +
+        '<div class="room-dims">' +
+          '<span class="dim-group">ก <input type="number" step="0.5" min="0.5" max="50" class="dim-input" data-dim="w" data-idx="' + idx + '" value="' + r.w + '" aria-label="ความกว้าง ' + escapeHtml(r.name) + '"></span>' +
+          '<span class="dim-unit">×</span>' +
+          '<span class="dim-group">ย <input type="number" step="0.5" min="0.5" max="50" class="dim-input" data-dim="l" data-idx="' + idx + '" value="' + r.l + '" aria-label="ความยาว ' + escapeHtml(r.name) + '"></span>' +
+          '<span class="dim-unit">ม.</span>' +
+        '</div>' +
+        '<div class="room-total">' +
+          '<span class="dim-unit" style="display:none">รวม</span>' +
+          '<strong>' + fmtNum(total) + ' ตร.ม.</strong>' +
+          '<small>' + (r.count > 0 ? r.count + ' × ' + fmtNum(perRoom) + ' ตร.ม.' : 'ไม่เลือก') + '</small>' +
+        '</div>';
+
+      roomListEl.appendChild(row);
+    });
+    updateAreaDisplays();
+  }
+
+  function escapeHtml(str){
+    return String(str).replace(/[&<>"']/g, function(m){
+      return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[m];
+    });
+  }
+
+  roomListEl.addEventListener('click', function(e){
+    var del = e.target.closest('[data-del]');
+    if (del) {
+      state.rooms.splice(Number(del.getAttribute('data-del')), 1);
+      renderRooms(); updateSummary(); saveState();
+      return;
+    }
+    var btn = e.target.closest('[data-act]');
+    if (!btn) return;
+    var idx = Number(btn.getAttribute('data-idx'));
+    var act = btn.getAttribute('data-act');
+    if (act === 'inc' && state.rooms[idx].count < 20) state.rooms[idx].count++;
+    if (act === 'dec' && state.rooms[idx].count > 0) state.rooms[idx].count--;
+    renderRooms(); updateSummary(); saveState();
+  });
+
+  roomListEl.addEventListener('input', function(e){
+    var inp = e.target.closest('[data-dim]');
+    if (!inp) return;
+    var idx = Number(inp.getAttribute('data-idx'));
+    var dim = inp.getAttribute('data-dim');
+    var val = parseFloat(inp.value);
+    if (isNaN(val) || val < 0) val = 0;
+    state.rooms[idx][dim] = val;
+
+    // Update only this row's sub & total without losing input focus
+    var row = inp.closest('.room-row');
+    var r = state.rooms[idx];
+    var perRoom = (Number(r.w) || 0) * (Number(r.l) || 0);
+    var total = perRoom * r.count;
+    row.querySelector('.room-sub').textContent = 'ขนาด ' + fmtNum(perRoom) + ' ตร.ม. / ' + (r.unit || 'ห้อง');
+    row.querySelector('.room-total strong').textContent = fmtNum(total) + ' ตร.ม.';
+    row.querySelector('.room-total small').textContent = r.count > 0 ? (r.count + ' × ' + fmtNum(perRoom) + ' ตร.ม.') : 'ไม่เลือก';
+
+    updateAreaDisplays();
+    updateSummary();
+    saveState();
+  });
+
+  document.getElementById('addRoomBtn').addEventListener('click', function(){
+    var nameEl = document.getElementById('newRoomName');
+    var wEl = document.getElementById('newRoomW');
+    var lEl = document.getElementById('newRoomL');
+    var name = nameEl.value.trim();
+    if (!name) {
+      showToast('กรุณาพิมพ์ชื่อห้องที่ต้องการเพิ่มก่อนนะคะ');
+      nameEl.focus();
+      return;
+    }
+    var w = parseFloat(wEl.value) || 3.0;
+    var l = parseFloat(lEl.value) || 4.0;
+    state.rooms.push({ id:'custom_' + Date.now(), name:name, unit:'ห้อง', count:1, w:w, l:l, custom:true });
+    nameEl.value = '';
+    renderRooms(); updateSummary(); saveState();
+    showToast('เพิ่ม "' + name + '" เรียบร้อยค่ะ');
+  });
+
+  document.getElementById('resetRoomsBtn').addEventListener('click', function(){
+    state.rooms = cloneDefaultRooms();
+    renderRooms(); updateSummary(); saveState();
+    showToast('รีเซ็ตขนาดห้องเป็นค่ามาตรฐานแล้วค่ะ');
+  });
+
+  document.getElementById('clearAllBtn').addEventListener('click', function(){
+    if (!confirm('ต้องการล้างข้อมูลที่เลือกไว้ทั้งหมดเพื่อเริ่มใหม่ใช่ไหมคะ?')) return;
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    location.reload();
+  });
+
+  // Build Summary Text
+  function buildSummary(){
+    var lines = [];
+    lines.push('【แบบสรุปความต้องการเบื้องต้น — elm+elm architect】');
+
+    if (state.clientName.trim() || state.clientContact.trim()) {
+      var who = [state.clientName.trim(), state.clientContact.trim()].filter(Boolean).join(' · ');
+      lines.push('ผู้ติดต่อ: ' + who);
+    }
+
+    lines.push('');
+    lines.push('1. ข้อมูลโครงการ');
+    if (state.projectType) lines.push('- ประเภทงาน: ' + state.projectType);
+    if (state.floors) lines.push('- จำนวนชั้น: ' + state.floors);
+    if (state.landSize.trim()) lines.push('- ขนาดที่ดิน: ' + state.landSize.trim());
+    if (state.location.trim()) lines.push('- ทำเล/จังหวัด: ' + state.location.trim());
+
+    var allStyles = (state.styles || []).slice();
+    if (state.styleOther.trim()) allStyles.push('อื่นๆ: ' + state.styleOther.trim());
+    if (allStyles.length) {
+      lines.push('');
+      lines.push('2. สไตล์ที่ชอบ');
+      lines.push('- ' + allStyles.join(', '));
+    }
+
+    var activeRooms = state.rooms.filter(function(r){ return r.count > 0; });
+    if (activeRooms.length) {
+      var a = calcAreas();
+      lines.push('');
+      lines.push('3. ฟังก์ชันและขนาดพื้นที่');
+      activeRooms.forEach(function(r){
+        var per = (Number(r.w) || 0) * (Number(r.l) || 0);
+        var tot = per * r.count;
+        lines.push('- ' + r.name + ': ' + r.count + ' ' + (r.unit || 'ห้อง') +
+          ' (' + fmtNum(r.w) + '×' + fmtNum(r.l) + ' ม. = ' + fmtNum(tot) + ' ตร.ม.)');
+      });
+      lines.push('▸ พื้นที่ห้องรวม: ' + fmtNum(a.net) + ' ตร.ม.');
+      lines.push('▸ พื้นที่ใช้สอยรวมโดยประมาณ (+20% ทางเดิน/ผนัง): ~' + fmtNum(a.gross) + ' ตร.ม.');
+    }
+
+    var allRoofs = (state.roofs || []).slice();
+    if (state.roofOther.trim()) allRoofs.push('เพิ่มเติม: ' + state.roofOther.trim());
+    if (allRoofs.length) {
+      lines.push('');
+      lines.push('4. รูปแบบหลังคา');
+      lines.push('- ' + allRoofs.join(', '));
+    }
+
+    if ((state.openings && state.openings.length) || (state.frameColors && state.frameColors.length) || state.openingsNote.trim()) {
+      lines.push('');
+      lines.push('5. ประตู-หน้าต่าง');
+      if (state.openings.length) lines.push('- วัสดุ: ' + state.openings.join(', '));
+      if (state.frameColors.length) lines.push('- โทนสีกรอบ: ' + state.frameColors.join(', '));
+      if (state.openingsNote.trim()) lines.push('- เพิ่มเติม: ' + state.openingsNote.trim());
+    }
+
+    lines.push('');
+    lines.push('6. ผู้อยู่อาศัย & ไลฟ์สไตล์');
+    lines.push('- จำนวนสมาชิก: ' + state.residents + ' คน');
+    if (state.lifestyles && state.lifestyles.length) {
+      lines.push('- ความต้องการพิเศษ: ' + state.lifestyles.join(', '));
+    }
+
+    if (state.budget || state.timeline || (state.tones && state.tones.length) || state.refLinks.trim() || state.extraNotes.trim()) {
+      lines.push('');
+      lines.push('7. งบประมาณ กรอบเวลา และโทนสี');
+      if (state.budget) lines.push('- งบประมาณโดยประมาณ: ' + state.budget);
+      if (state.timeline) lines.push('- แผนเริ่มก่อสร้าง: ' + state.timeline);
+      if (state.tones.length) lines.push('- โทนสีที่ชอบ: ' + state.tones.join(', '));
+      if (state.refLinks.trim()) lines.push('- ลิงก์ภาพเรฟ: ' + state.refLinks.trim());
+      if (state.extraNotes.trim()) lines.push('- หมายเหตุเพิ่มเติม: ' + state.extraNotes.trim());
+    }
+
+    var aNow = calcAreas();
+    var tierInfo = TIER_DATA[state.pkgTier] || TIER_DATA.full;
+    var pkgMatch = getMatchedPkg(aNow.gross);
+    lines.push('');
+    lines.push('8. แพ็กเกจค่าออกแบบที่สนใจ');
+    lines.push('- เงื่อนไข: ' + tierInfo.label);
+    lines.push('- แพ็กเกจตามขนาดพื้นที่ (~' + fmtNum(aNow.gross) + ' ตร.ม.): ' + pkgMatch.title + ' (' + pkgMatch.size + ' · ' + pkgMatch.price + ')');
+    if (state.addons && state.addons.length) {
+      lines.push('- บริการเสริมที่สนใจ: ' + state.addons.join(', '));
+    }
+
+    return lines.join('\n');
+  }
+
+  var summaryEl = document.getElementById('summaryPreview');
+  function updateSummary(){
+    summaryEl.textContent = buildSummary();
+  }
+
+  // Toast helper
+  var toastEl = document.getElementById('toast');
+  var toastTimer = null;
+  function showToast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, 3600);
+  }
+
+  function copyText(text){
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).catch(function(){ fallbackCopy(text); });
+    }
+    fallbackCopy(text);
+    return Promise.resolve();
+  }
+  function fallbackCopy(text){
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.cssText = 'position:fixed;opacity:0;pointer-events:none';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  document.getElementById('copyBtn').addEventListener('click', function(){
+    copyText(buildSummary()).then(function(){
+      showToast('คัดลอกข้อความสรุปเรียบร้อยแล้วค่ะ');
+    });
+  });
+
+  document.getElementById('sendLineBtn').addEventListener('click', function(){
+    copyText(buildSummary()).then(function(){
+      showToast('คัดลอกสรุปแล้ว! เปิด LINE (amelean33) แล้วกดวางส่งได้เลยค่ะ');
+      setTimeout(function(){ window.open(LINE_URL, '_blank', 'noopener'); }, 450);
+    });
+  });
+
+  document.getElementById('sendFbBtn').addEventListener('click', function(){
+    copyText(buildSummary()).then(function(){
+      showToast('คัดลอกสรุปแล้ว! เปิดเพจ Elmelmarchitect แล้วกดวางส่งในแชทได้เลยค่ะ');
+      setTimeout(function(){ window.open(FB_URL, '_blank', 'noopener'); }, 450);
+    });
+  });
+
+  document.getElementById('printBtn').addEventListener('click', function(){
+    window.print();
+  });
+
+  renderRooms();
+  updateSummary();
+})();
+</script>
+</body>
+</html>
