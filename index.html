@@ -7,7 +7,7 @@
 <meta name="description" content="elm+elm architect — สตูดิโอออกแบบสถาปัตยกรรม อินทีเรีย แบบขออนุญาต แบบก่อสร้าง และภาพ 3D กรุงเทพฯ">
 <meta property="og:title" content="elm+elm architect">
 <meta property="og:description" content="elm+elm architect — สตูดิโอออกแบบสถาปัตยกรรม อินทีเรีย แบบขออนุญาต แบบก่อสร้าง และภาพ 3D กรุงเทพฯ">
-<meta property="og:image" content="images/p024.jpg">
+<meta property="og:image" content="https://vobvap.github.io/elmelm-architect/images/p024.jpg">
 <link rel="icon" href="images/logo-dark.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&amp;family=IBM+Plex+Sans+Thai:wght@300;400;500;600&amp;display=swap" rel="stylesheet">
@@ -27,11 +27,13 @@ body{
   margin:0;background:var(--bg);color:var(--text);
   font-family:'Jost','IBM Plex Sans Thai',system-ui,sans-serif;
   -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
 }
 a{color:var(--text)}
 a:hover{color:var(--accent)}
 img{max-width:100%}
 [hidden]{display:none!important}
+section[id]{scroll-margin-top:76px}
 .cover img{transition:transform .6s ease}
 .cover:hover img{transform:scale(1.03)}
 .cover:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
@@ -41,39 +43,93 @@ img{max-width:100%}
 .strip-cell{padding:38px 32px;border-right:1px solid var(--border)}
 .strip-cell:last-child{border-right:0}
 @media (max-width:900px){.strip-cell{border-right:0;border-bottom:1px solid var(--border)}.strip-cell:last-child{border-bottom:0}}
+
+/* Header & Mobile Drawer */
+.site-header{position:sticky;top:0;z-index:30;border-bottom:1px solid var(--border);background:rgba(22,21,19,0.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.site-nav{max-width:1320px;margin:0 auto;padding:12px 32px;display:flex;gap:12px 24px;align-items:center;justify-content:space-between}
+.site-logo img{height:44px;width:auto;display:block}
+.nav-links{display:flex;flex-wrap:wrap;gap:4px 24px;font-size:14px;letter-spacing:.03em;align-items:center}
+.nav-links a{text-decoration:none;padding:10px 0}
+.nav-pill{padding:9px 18px !important;border:1px solid var(--border-strong);border-radius:999px;font-size:13px}
+.nav-pill.accent{border-color:var(--accent);color:var(--accent)}
+.mob-actions{display:none;align-items:center;gap:8px}
+.mob-cta{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border:1px solid var(--accent);border-radius:999px;color:var(--accent);text-decoration:none;font-size:12.5px;white-space:nowrap}
+.menu-btn{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid var(--border-strong);border-radius:8px;background:transparent;color:var(--text);cursor:pointer;padding:0;font-size:20px;line-height:1}
+.mob-drawer{display:none;border-top:1px solid var(--border);background:#161513;padding:8px 20px 20px}
+.mob-drawer.open{display:flex;flex-direction:column}
+.mob-drawer a{text-decoration:none;padding:13px 4px;border-bottom:1px solid var(--border);font-size:15px;display:flex;justify-content:space-between;align-items:center}
+.mob-drawer a:last-child{border-bottom:0}
+.mob-drawer a small{font-size:11px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
+.mob-drawer a.accent-link{color:var(--accent)}
+
+/* Responsive Mobile Polish */
+@media (max-width:960px){
+  .site-nav{padding:10px 18px}
+  .site-logo img{height:36px}
+  .nav-links{display:none}
+  .mob-actions{display:flex}
+}
+@media (max-width:720px){
+  #top{aspect-ratio:auto !important;min-height:76svh !important;max-height:none !important}
+  .hero-outer{padding:120px 16px 24px !important}
+  .hero-card{padding:24px 20px !important}
+  .strip-cell{padding:24px 18px}
+  .sec-pad{padding:52px 18px !important}
+  .feat-cover{min-height:240px !important;flex:1 1 100% !important}
+  .feat-body{padding:24px 20px !important;gap:14px !important}
+  .feat-body h3{font-size:26px !important}
+  .ptier-btn{width:100%;padding:10px 16px !important;border-radius:12px !important;line-height:1.45;text-align:left;height:auto !important}
+  .contact-row{font-size:15px !important;flex-wrap:wrap;padding:16px 0 !important}
+  .gal-inner{padding:0 16px 48px !important}
+  .gal-head{padding:14px 0 !important}
+  .gal-head h3{font-size:20px !important}
+}
 </style>
 </head>
 <body>
 <div style="min-height:100vh">
 
-<header style="position:sticky;top:0;z-index:30;border-bottom:1px solid var(--border);background:rgba(22,21,19,0.92);backdrop-filter:blur(10px)">
-  <nav style="max-width:1320px;margin:0 auto;padding:14px 32px;display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:space-between">
-    <a href="#top" style="display:inline-flex;align-items:center;min-height:44px">
-      <img src="images/logo-white.png" alt="elm+elm architect" style="height:46px;width:auto;display:block">
+<header class="site-header">
+  <nav class="site-nav">
+    <a href="#top" class="site-logo" style="display:inline-flex;align-items:center;min-height:40px">
+      <img src="images/logo-white.png" alt="elm+elm architect">
     </a>
-    <div style="display:flex;flex-wrap:wrap;gap:4px 24px;font-size:14px;letter-spacing:.05em;align-items:center">
-      <a href="#work" style="text-decoration:none;padding:10px 0">ผลงาน · Work</a>
-      <a href="#services" style="text-decoration:none;padding:10px 0">บริการ · Services</a>
-      <a href="#pricing" style="text-decoration:none;padding:10px 0">แพ็กเกจ · Pricing</a>
-      <a href="plans.html" style="text-decoration:none;padding:10px 0">ผลิตภัณฑ์ · Plans</a>
-      <a href="#about" style="text-decoration:none;padding:10px 0">เกี่ยวกับ · About</a>
-      <a href="brief.html" style="text-decoration:none;padding:10px 18px;border:1px solid var(--accent);border-radius:999px;color:var(--accent);font-size:13px">วางแผนบ้าน · Brief</a>
-      <a href="#contact" style="text-decoration:none;padding:10px 18px;border:1px solid var(--border-strong);border-radius:999px;font-size:13px">ติดต่อ · Contact</a>
+    <div class="nav-links">
+      <a href="#work">ผลงาน · Work</a>
+      <a href="#services">บริการ · Services</a>
+      <a href="#pricing">แพ็กเกจ · Pricing</a>
+      <a href="plans.html">ผลิตภัณฑ์ · Plans</a>
+      <a href="#about">เกี่ยวกับ · About</a>
+      <a href="brief.html" class="nav-pill accent">วางแผนบ้าน · Brief</a>
+      <a href="#contact" class="nav-pill">ติดต่อ · Contact</a>
+    </div>
+    <div class="mob-actions">
+      <a href="brief.html" class="mob-cta">วางแผนบ้าน</a>
+      <button type="button" class="menu-btn" id="mobMenuBtn" aria-label="เปิดเมนู" aria-expanded="false" aria-controls="mobDrawer">☰</button>
     </div>
   </nav>
+  <div class="mob-drawer" id="mobDrawer">
+    <a href="#work"><span>ผลงาน</span><small>Work</small></a>
+    <a href="#services"><span>บริการ</span><small>Services</small></a>
+    <a href="#pricing"><span>แพ็กเกจออกแบบบ้าน</span><small>Pricing</small></a>
+    <a href="plans.html"><span>ผลิตภัณฑ์ &amp; แบบบ้านมาตรฐาน</span><small>Plans</small></a>
+    <a href="#about"><span>เกี่ยวกับเรา</span><small>About</small></a>
+    <a href="brief.html" class="accent-link"><span>วางแผนบ้านในฝัน</span><small>Brief →</small></a>
+    <a href="#contact"><span>ติดต่อสตูดิโอ</span><small>Contact</small></a>
+  </div>
 </header>
 
 <!-- Original Dark Theme Hero (Uncropped 1864x997 House + Translucent Dark Glass Card) -->
 <section id="top" style="position:relative;width:100%;aspect-ratio:1864 / 997;min-height:540px;max-height:92svh;display:flex;align-items:flex-end;overflow:hidden;background:#12110F">
   <img src="images/p029.jpg" alt="บ้านสองพี่น้อง ภาพทัศนียภาพด้านหน้า" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;display:block">
-  <div style="position:relative;width:100%;max-width:1320px;margin:0 auto;padding:0 32px 48px">
-    <div style="max-width:580px;background:rgba(22,21,19,0.74);padding:38px 42px 36px;border:1px solid rgba(236,232,225,0.14)">
-      <p style="font-size:11px;letter-spacing:.34em;color:var(--accent);margin:0 0 20px">ARCHITECTURE · DRAWINGS · VISUALIZATION</p>
-      <h1 style="font-size:clamp(32px,4vw,52px);line-height:1.18;font-weight:300;margin:0">ที่ปรึกษางาน<br>ออกแบบสถาปัตยกรรม</h1>
-      <p style="font-size:16px;line-height:1.5;color:rgba(236,232,225,0.82);margin:14px 0 0;font-weight:300;letter-spacing:.02em">Designing what your life is missing.</p>
-      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:26px">
-        <a href="#work" style="display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 24px;background:var(--text);color:var(--bg);text-decoration:none;font-size:13px;letter-spacing:.1em;font-weight:500">ดูผลงาน · VIEW WORK</a>
-        <a href="brief.html" style="display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;background:transparent;color:var(--text);border:1px solid var(--accent);text-decoration:none;font-size:13px;letter-spacing:.06em">วางแผนบ้าน →</a>
+  <div class="hero-outer" style="position:relative;width:100%;max-width:1320px;margin:0 auto;padding:0 32px 48px">
+    <div class="hero-card" style="max-width:580px;background:rgba(22,21,19,0.78);padding:38px 42px 36px;border:1px solid rgba(236,232,225,0.14)">
+      <p style="font-size:11px;letter-spacing:.28em;color:var(--accent);margin:0 0 16px">ARCHITECTURE · DRAWINGS · VISUALIZATION</p>
+      <h1 style="font-size:clamp(28px,4vw,52px);line-height:1.2;font-weight:300;margin:0">ที่ปรึกษางาน<br>ออกแบบสถาปัตยกรรม</h1>
+      <p style="font-size:15.5px;line-height:1.5;color:rgba(236,232,225,0.84);margin:12px 0 0;font-weight:300;letter-spacing:.02em">Designing what your life is missing.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:22px">
+        <a href="#work" style="display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 22px;background:var(--text);color:var(--bg);text-decoration:none;font-size:13px;letter-spacing:.06em;font-weight:500">ดูผลงาน · VIEW WORK</a>
+        <a href="brief.html" style="display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;background:transparent;color:var(--text);border:1px solid var(--accent);text-decoration:none;font-size:13px">วางแผนบ้าน →</a>
       </div>
     </div>
   </div>
@@ -95,43 +151,43 @@ img{max-width:100%}
     <div class="strip-cell">
       <p style="font-size:11px;letter-spacing:.3em;color:var(--muted);margin:0 0 12px">PRACTICE</p>
       <p style="font-size:23px;font-weight:300;margin:0">ประสบการณ์ราว 20 ปี</p>
-      <p style="font-size:12.5px;letter-spacing:.12em;color:var(--accent);margin:6px 0 0">ออกแบบ · ควบคุมงานก่อสร้าง</p>
+      <p style="font-size:12.5px;color:var(--accent);margin:6px 0 0">ออกแบบ · ควบคุมงานก่อสร้าง</p>
       <p style="font-size:14.5px;line-height:1.7;color:var(--muted);margin:10px 0 0">ทำงานร่วมกับวิศวกรโยธาและวิศวกรระบบ ตั้งแต่แนวคิดจนถึงแบบก่อสร้าง</p>
     </div>
   </div>
 </section>
 
 <!-- Selected Work -->
-<section id="work" style="max-width:1320px;margin:0 auto;padding:88px 32px 64px">
-  <div style="display:flex;flex-wrap:wrap;gap:24px;align-items:end;justify-content:space-between;margin-bottom:44px">
+<section id="work" class="sec-pad" style="max-width:1320px;margin:0 auto;padding:88px 32px 64px">
+  <div style="display:flex;flex-wrap:wrap;gap:20px;align-items:end;justify-content:space-between;margin-bottom:36px">
     <div>
-      <p style="font-size:11px;letter-spacing:.34em;color:var(--accent);margin:0 0 12px">SELECTED WORK</p>
-      <h2 style="font-size:clamp(32px,4vw,44px);font-weight:300;margin:0">ผลงานที่คัดเลือก</h2>
+      <p style="font-size:11px;letter-spacing:.34em;color:var(--accent);margin:0 0 10px">SELECTED WORK</p>
+      <h2 style="font-size:clamp(28px,4vw,44px);font-weight:300;margin:0">ผลงานที่คัดเลือก</h2>
     </div>
     <div style="display:flex;flex-wrap:wrap;gap:8px" role="group" aria-label="กรองผลงาน">
-      <button data-filter="all" aria-pressed="true" style="font:inherit;font-size:13px;letter-spacing:.06em;min-height:42px;padding:0 20px;border:1px solid var(--border-strong);border-radius:999px;cursor:pointer;background:var(--text);color:var(--bg)">ทั้งหมด · All</button>
-      <button data-filter="res" aria-pressed="false" style="font:inherit;font-size:13px;letter-spacing:.06em;min-height:42px;padding:0 20px;border:1px solid var(--border-strong);border-radius:999px;cursor:pointer;background:transparent;color:var(--text)">บ้านพักอาศัย · Residential</button>
-      <button data-filter="pub" aria-pressed="false" style="font:inherit;font-size:13px;letter-spacing:.06em;min-height:42px;padding:0 20px;border:1px solid var(--border-strong);border-radius:999px;cursor:pointer;background:transparent;color:var(--text)">ภาครัฐ · Public</button>
+      <button data-filter="all" aria-pressed="true" style="font:inherit;font-size:13px;min-height:40px;padding:0 18px;border:1px solid var(--border-strong);border-radius:999px;cursor:pointer;background:var(--text);color:var(--bg)">ทั้งหมด · All</button>
+      <button data-filter="res" aria-pressed="false" style="font:inherit;font-size:13px;min-height:40px;padding:0 18px;border:1px solid var(--border-strong);border-radius:999px;cursor:pointer;background:transparent;color:var(--text)">บ้านพักอาศัย · Residential</button>
+      <button data-filter="pub" aria-pressed="false" style="font:inherit;font-size:13px;min-height:40px;padding:0 18px;border:1px solid var(--border-strong);border-radius:999px;cursor:pointer;background:transparent;color:var(--text)">ภาครัฐ · Public</button>
     </div>
   </div>
 
   <!-- Featured Card -->
   <div class="cat" data-cat="res" style="display:contents">
-    <article style="display:flex;flex-wrap:wrap;border:1px solid var(--border);margin-bottom:48px">
-      <button class="cover" data-open="koi" aria-label="ดูภาพทั้งหมด บ้านคุณก้อย" style="flex:999 1 560px;min-height:440px;min-width:0;display:block;padding:0;border:0;background:none;cursor:pointer;position:relative;overflow:hidden">
+    <article style="display:flex;flex-wrap:wrap;border:1px solid var(--border);margin-bottom:40px">
+      <button class="cover feat-cover" data-open="koi" aria-label="ดูภาพทั้งหมด บ้านคุณก้อย" style="flex:999 1 560px;min-height:440px;min-width:0;display:block;padding:0;border:0;background:none;cursor:pointer;position:relative;overflow:hidden">
         <img src="images/p024.jpg" alt="บ้านคุณก้อย ภาพทัศนียภาพด้านหน้า" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;display:block">
         <span class="feat-fade" aria-hidden="true"></span>
-        <span style="position:absolute;left:14px;bottom:14px;font-size:12px;letter-spacing:.12em;padding:7px 14px;background:rgba(22,21,19,0.82);color:var(--text);border-radius:999px">ดูภาพ · 5</span>
+        <span style="position:absolute;left:14px;bottom:14px;font-size:12px;padding:7px 14px;background:rgba(22,21,19,0.82);color:var(--text);border-radius:999px">ดูภาพ · 5</span>
       </button>
-      <div style="flex:1 1 340px;padding:40px 36px;background:var(--surface);display:flex;flex-direction:column;align-items:flex-start;gap:20px">
-        <p style="font-size:11px;letter-spacing:.3em;color:var(--accent);margin:0">FEATURED · EE-RES-01</p>
-        <h3 style="font-size:34px;font-weight:300;line-height:1.2;margin:0">บ้านคุณก้อย<br><span style="font-size:17px;color:var(--muted);letter-spacing:.08em">NAWAMIN HOUSE</span></h3>
-        <dl style="margin:0;width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;border-top:1px solid var(--border);padding-top:20px">
-          <div><dt style="font-size:11px;letter-spacing:.22em;color:var(--muted)">ประเภท</dt><dd style="margin:5px 0 0;font-size:15px">บ้านพักอาศัย 2 ชั้น</dd></div>
-          <div><dt style="font-size:11px;letter-spacing:.22em;color:var(--muted)">ที่ตั้ง</dt><dd style="margin:5px 0 0;font-size:15px">นวมินทร์ กรุงเทพฯ</dd></div>
-          <div style="grid-column:1 / -1"><dt style="font-size:11px;letter-spacing:.22em;color:var(--muted)">ขอบเขตงาน</dt><dd style="margin:5px 0 0;font-size:15px;line-height:1.6">ออกแบบแนวคิด · ภาพทัศนียภาพ · แบบขออนุญาต</dd></div>
+      <div class="feat-body" style="flex:1 1 340px;padding:40px 36px;background:var(--surface);display:flex;flex-direction:column;align-items:flex-start;gap:20px">
+        <p style="font-size:11px;letter-spacing:.26em;color:var(--accent);margin:0">FEATURED · EE-RES-01</p>
+        <h3 style="font-size:34px;font-weight:300;line-height:1.2;margin:0">บ้านคุณก้อย<br><span style="font-size:16px;color:var(--muted);letter-spacing:.08em">NAWAMIN HOUSE</span></h3>
+        <dl style="margin:0;width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;border-top:1px solid var(--border);padding-top:18px">
+          <div><dt style="font-size:11px;color:var(--muted)">ประเภท</dt><dd style="margin:5px 0 0;font-size:15px">บ้านพักอาศัย 2 ชั้น</dd></div>
+          <div><dt style="font-size:11px;color:var(--muted)">ที่ตั้ง</dt><dd style="margin:5px 0 0;font-size:15px">นวมินทร์ กรุงเทพฯ</dd></div>
+          <div style="grid-column:1 / -1"><dt style="font-size:11px;color:var(--muted)">ขอบเขตงาน</dt><dd style="margin:5px 0 0;font-size:15px;line-height:1.6">ออกแบบแนวคิด · ภาพทัศนียภาพ · แบบขออนุญาต</dd></div>
         </dl>
-        <button data-open="koi" style="font:inherit;font-size:13px;letter-spacing:.08em;min-height:42px;padding:0 18px;background:transparent;color:var(--text);border:1px solid var(--border-strong);border-radius:999px;cursor:pointer">ดูภาพทั้งหมด · 5 ภาพ</button>
+        <button data-open="koi" style="font:inherit;font-size:13px;min-height:42px;padding:0 18px;background:transparent;color:var(--text);border:1px solid var(--border-strong);border-radius:999px;cursor:pointer">ดูภาพทั้งหมด · 5 ภาพ</button>
       </div>
     </article>
   </div>
@@ -191,7 +247,7 @@ img{max-width:100%}
 
 <!-- Services -->
 <section id="services" style="background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
-  <div style="max-width:1320px;margin:0 auto;padding:88px 32px">
+  <div class="sec-pad" style="max-width:1320px;margin:0 auto;padding:88px 32px">
     <p style="font-size:11px;letter-spacing:.34em;color:var(--accent);margin:0 0 12px">SERVICES</p>
     <h2 style="font-size:clamp(32px,4vw,44px);font-weight:300;margin:0 0 44px">บริการ</h2>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));border-top:1px solid var(--border);border-left:1px solid var(--border)">
@@ -221,15 +277,15 @@ img{max-width:100%}
 
 <!-- Pricing Packages (Latest 2-Tier + Package C Custom Quote) -->
 <section id="pricing" style="border-bottom:1px solid var(--border)">
-  <div style="max-width:1320px;margin:0 auto;padding:88px 32px">
+  <div class="sec-pad" style="max-width:1320px;margin:0 auto;padding:88px 32px">
     <div style="display:flex;flex-wrap:wrap;gap:24px;align-items:end;justify-content:space-between;margin-bottom:36px">
       <div>
-        <p style="font-size:11px;letter-spacing:.34em;color:var(--accent);margin:0 0 12px">PACKAGES · อัตราค่าบริการเบื้องต้น</p>
+        <p style="font-size:11px;letter-spacing:.34em;color:var(--accent);margin:0 0 12px">PACKAGES · <span style="letter-spacing:0">อัตราค่าบริการเบื้องต้น</span></p>
         <h2 style="font-size:clamp(32px,4vw,44px);font-weight:300;margin:0">แพ็กเกจออกแบบบ้าน</h2>
       </div>
-      <div style="display:flex;flex-wrap:wrap;gap:8px" role="group" aria-label="เลือกเงื่อนไขแพ็กเกจ">
-        <button data-ptier="arch" aria-pressed="false" style="font:inherit;font-size:13px;min-height:42px;padding:0 18px;border:1px solid var(--border-strong);border-radius:999px;cursor:pointer;background:transparent;color:var(--text)">แบบที่ 1 · เฉพาะแบบสถาปัตย์ (ขออนุญาตพื้นฐาน)</button>
-        <button data-ptier="full" aria-pressed="true" style="font:inherit;font-size:13px;min-height:42px;padding:0 18px;border:1px solid var(--text);border-radius:999px;cursor:pointer;background:var(--text);color:var(--bg)">แบบที่ 2 · ครบชุดพร้อมสร้าง + วิศวกรเซ็น (กส. + กว.)</button>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;width:100%;max-width:740px" role="group" aria-label="เลือกเงื่อนไขแพ็กเกจ">
+        <button class="ptier-btn" data-ptier="arch" aria-pressed="false" style="font:inherit;font-size:13px;min-height:42px;padding:0 18px;border:1px solid var(--border-strong);border-radius:999px;cursor:pointer;background:transparent;color:var(--text)">แบบที่ 1 · เฉพาะแบบสถาปัตย์ (ขออนุญาตพื้นฐาน)</button>
+        <button class="ptier-btn" data-ptier="full" aria-pressed="true" style="font:inherit;font-size:13px;min-height:42px;padding:0 18px;border:1px solid var(--text);border-radius:999px;cursor:pointer;background:var(--text);color:var(--bg)">แบบที่ 2 · ครบชุดพร้อมสร้าง + วิศวกรเซ็น (กส. + กว.)</button>
       </div>
     </div>
 
@@ -241,7 +297,7 @@ img{max-width:100%}
         <p data-pnote="A" style="font-size:13.5px;line-height:1.7;color:var(--muted);margin:0">ครบชุดพร้อมเซ็น กส.+กว. สำหรับรูปแบบไม่ซับซ้อน</p>
       </div>
       <div style="padding:34px 30px;background:var(--surface);border:1px solid var(--accent)">
-        <p style="font-size:11px;letter-spacing:.24em;color:var(--accent);margin:0">PACKAGE B · ยอดนิยม</p>
+        <p style="font-size:11px;letter-spacing:.24em;color:var(--accent);margin:0">PACKAGE B · <span style="letter-spacing:0">ยอดนิยม</span></p>
         <h3 style="font-size:20px;font-weight:400;margin:10px 0 0">บ้าน 150 – 299 ตร.ม.</h3>
         <p data-pprice="B" style="font-size:30px;font-weight:300;margin:16px 0 6px">เริ่มต้น 45,000 บาท</p>
         <p data-pnote="B" style="font-size:13.5px;line-height:1.7;color:var(--muted);margin:0">ครบชุดพร้อมเซ็น กส.+กว. ตาม พ.ร.บ.ควบคุมอาคาร</p>
@@ -256,14 +312,14 @@ img{max-width:100%}
 
     <div style="margin-top:20px;padding:20px 24px;background:var(--surface);border:1px solid var(--border);display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;justify-content:space-between">
       <p id="idxPkgScope" style="font-size:13.5px;line-height:1.7;color:var(--muted);margin:0;max-width:780px"><strong style="color:var(--text);font-weight:500">แบบที่ 2 รวม:</strong> แบบสถาปัตยกรรม + แบบวิศวกรรมโครงสร้างและรายการคำนวณ + ระบบไฟฟ้า-สุขาภิบาล + เซ็นรับรองสถาปนิก (กส.) และวิศวกร (กว.) + ภาพ 3D ภายนอกเบื้องต้น *(บริการเสริม: BOQ ยื่นกู้, 3D คุณภาพสูง VOBVAP, ออกแบบภายใน)*</p>
-      <a href="brief.html#sec-pricing" style="display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 22px;background:var(--text);color:var(--bg);text-decoration:none;font-size:13px;letter-spacing:.06em;font-weight:500;white-space:nowrap">คำนวณพื้นที่บ้าน &amp; แพ็กเกจ →</a>
+      <a href="brief.html#sec-pricing" style="display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 22px;background:var(--text);color:var(--bg);text-decoration:none;font-size:13px;font-weight:500;white-space:nowrap">คำนวณพื้นที่บ้าน &amp; แพ็กเกจ →</a>
     </div>
   </div>
 </section>
 
 <!-- About -->
-<section id="about" style="max-width:1320px;margin:0 auto;padding:88px 32px">
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:60px;align-items:center">
+<section id="about" class="sec-pad" style="max-width:1320px;margin:0 auto;padding:88px 32px">
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:40px 60px;align-items:center">
     <img src="images/logo-dark.png" alt="โลโก้ elm+elm architect" style="width:100%;aspect-ratio:1 / 1;object-fit:cover;display:block;border:1px solid var(--border)">
     <div>
       <p style="font-size:11px;letter-spacing:.34em;color:var(--accent);margin:0 0 12px">ABOUT</p>
@@ -280,33 +336,33 @@ img{max-width:100%}
 
 <!-- Contact -->
 <section id="contact" style="border-top:1px solid var(--border)">
-  <div style="max-width:1320px;margin:0 auto;padding:88px 32px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:48px">
+  <div class="sec-pad" style="max-width:1320px;margin:0 auto;padding:88px 32px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:40px 48px">
     <div>
       <p style="font-size:11px;letter-spacing:.34em;color:var(--accent);margin:0 0 12px">CONTACT</p>
       <h2 style="font-size:clamp(34px,4vw,52px);line-height:1.2;font-weight:300;margin:0">มีโครงการในใจ?<br>คุยกันได้</h2>
       <p style="font-size:16px;color:var(--muted);margin:16px 0 0;font-weight:300">Have a project in mind? Let's talk.</p>
-      <a href="brief.html" style="display:inline-flex;align-items:center;gap:10px;margin-top:26px;min-height:46px;padding:0 24px;background:var(--text);color:var(--bg);text-decoration:none;font-size:13.5px;letter-spacing:.06em;font-weight:500">วางแผนบ้านและบอกความต้องการ →</a>
+      <a href="brief.html" style="display:inline-flex;align-items:center;gap:10px;margin-top:26px;min-height:46px;padding:0 24px;background:var(--text);color:var(--bg);text-decoration:none;font-size:13.5px;font-weight:500">วางแผนบ้านและบอกความต้องการ →</a>
     </div>
     <div style="display:flex;flex-direction:column;border-top:1px solid var(--border)">
-      <a href="https://line.me/ti/p/~amelean33" target="_blank" rel="noopener" style="display:flex;justify-content:space-between;gap:16px;padding:20px 0;border-bottom:1px solid var(--border);text-decoration:none;font-size:17px"><span style="font-size:11px;letter-spacing:.24em;color:var(--muted)">LINE ID</span><span>amelean33</span></a>
-      <a href="mailto:pathommatas@gmail.com" style="display:flex;justify-content:space-between;gap:16px;padding:20px 0;border-bottom:1px solid var(--border);text-decoration:none;font-size:17px"><span style="font-size:11px;letter-spacing:.24em;color:var(--muted)">EMAIL</span><span>pathommatas@gmail.com</span></a>
-      <a href="tel:+66936156348" style="display:flex;justify-content:space-between;gap:16px;padding:20px 0;border-bottom:1px solid var(--border);text-decoration:none;font-size:17px"><span style="font-size:11px;letter-spacing:.24em;color:var(--muted)">โทร · PHONE</span><span>093 615 6348</span></a>
-      <a href="https://www.facebook.com/share/1KG2oXFzTx/" target="_blank" rel="noopener" style="display:flex;justify-content:space-between;gap:16px;padding:20px 0;border-bottom:1px solid var(--border);text-decoration:none;font-size:17px"><span style="font-size:11px;letter-spacing:.24em;color:var(--muted)">FACEBOOK</span><span>Elmelmarchitect</span></a>
+      <a class="contact-row" href="https://line.me/ti/p/~amelean33" target="_blank" rel="noopener" style="display:flex;justify-content:space-between;align-items:center;gap:12px 16px;padding:20px 0;border-bottom:1px solid var(--border);text-decoration:none;font-size:17px"><span style="font-size:11px;letter-spacing:.24em;color:var(--muted)">LINE ID</span><span>amelean33</span></a>
+      <a class="contact-row" href="mailto:pathommatas@gmail.com" style="display:flex;justify-content:space-between;align-items:center;gap:12px 16px;padding:20px 0;border-bottom:1px solid var(--border);text-decoration:none;font-size:17px"><span style="font-size:11px;letter-spacing:.24em;color:var(--muted)">EMAIL</span><span style="word-break:break-all">pathommatas@gmail.com</span></a>
+      <a class="contact-row" href="tel:+66936156348" style="display:flex;justify-content:space-between;align-items:center;gap:12px 16px;padding:20px 0;border-bottom:1px solid var(--border);text-decoration:none;font-size:17px"><span style="font-size:11px;letter-spacing:.24em;color:var(--muted)"><span style="letter-spacing:0">โทร</span> · PHONE</span><span>093 615 6348</span></a>
+      <a class="contact-row" href="https://www.facebook.com/share/1KG2oXFzTx/" target="_blank" rel="noopener" style="display:flex;justify-content:space-between;align-items:center;gap:12px 16px;padding:20px 0;border-bottom:1px solid var(--border);text-decoration:none;font-size:17px"><span style="font-size:11px;letter-spacing:.24em;color:var(--muted)">FACEBOOK</span><span>Elmelmarchitect</span></a>
     </div>
   </div>
 </section>
 
 <footer style="border-top:1px solid var(--border)">
-  <div style="max-width:1320px;margin:0 auto;padding:28px 32px;display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between;align-items:center;font-size:11px;letter-spacing:.2em;color:var(--muted)">
-    <span style="color:var(--text);letter-spacing:.38em;font-size:13px">ELM+ELM ARCHITECT</span>
+  <div style="max-width:1320px;margin:0 auto;padding:28px 20px;display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between;align-items:center;font-size:11px;letter-spacing:.2em;color:var(--muted)">
+    <span style="color:var(--text);letter-spacing:.34em;font-size:13px">ELM+ELM ARCHITECT</span>
     <span>VOBVAP VISUALIZATION · BANGKOK · © 2026</span>
   </div>
 </footer>
 
 <!-- Dark Gallery Modal -->
 <div id="gal" hidden role="dialog" aria-modal="true" aria-labelledby="galTitle" style="position:fixed;inset:0;z-index:50;background:#0E0D0C;overflow-y:auto">
-  <div style="max-width:1320px;margin:0 auto;padding:0 32px 64px">
-    <div style="position:sticky;top:0;z-index:1;background:#0E0D0C;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding:22px 0;border-bottom:1px solid var(--border)">
+  <div class="gal-inner" style="max-width:1320px;margin:0 auto;padding:0 32px 64px">
+    <div class="gal-head" style="position:sticky;top:0;z-index:1;background:#0E0D0C;display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;justify-content:space-between;padding:22px 0;border-bottom:1px solid var(--border)">
       <div>
         <p style="font-size:12px;letter-spacing:.28em;color:var(--accent);margin:0 0 6px" id="galCode"></p>
         <h3 style="font-size:28px;font-weight:300;margin:0" id="galTitle"></h3>
@@ -321,6 +377,22 @@ img{max-width:100%}
 </div>
 <script>
 (function(){
+  var mobBtn=document.getElementById('mobMenuBtn'), mobDrawer=document.getElementById('mobDrawer');
+  function closeMob(){
+    if(!mobBtn||!mobDrawer) return;
+    mobDrawer.classList.remove('open');
+    mobBtn.setAttribute('aria-expanded','false');
+    mobBtn.textContent='☰';
+  }
+  if(mobBtn&&mobDrawer){
+    mobBtn.addEventListener('click',function(){
+      var open=mobDrawer.classList.toggle('open');
+      mobBtn.setAttribute('aria-expanded',String(open));
+      mobBtn.textContent=open?'✕':'☰';
+    });
+    mobDrawer.addEventListener('click',function(e){if(e.target.closest('a')) closeMob();});
+  }
+
   var G = {
       koi: { code: 'EE-RES-01 · NAWAMIN HOUSE', title: 'บ้านคุณก้อย', ids: ['p024','p025','p026','p027','p028'] },
       twin: { code: 'EE-RES-02 · TWIN HOUSE', title: 'บ้านสองพี่น้อง', ids: ['p029','p030','p031','p032','p033'] },
@@ -349,7 +421,12 @@ img{max-width:100%}
       if(P){['A','B','C'].forEach(function(k){document.querySelector('[data-pprice="'+k+'"]').textContent=P[k][0]; document.querySelector('[data-pnote="'+k+'"]').textContent=P[k][1];}); document.getElementById('idxPkgScope').innerHTML=P.scope;}
     }
   });
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!gal.hidden) closeG();});
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'){
+      if(!gal.hidden) closeG();
+      else closeMob();
+    }
+  });
 })();
 </script>
 </body>
