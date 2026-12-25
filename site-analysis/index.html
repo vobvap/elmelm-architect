@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Site Analysis (รุ่นทดสอบ) — elm+elm architect</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="เครื่องมือวิเคราะห์ที่ดินเบื้องต้น แดด ลม เสียง ระยะร่น และการเปิดช่องเปิด">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=IBM+Plex+Sans+Thai:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<style>
+:root{color-scheme:dark;--bg:#201e1c;--bar:#161513;--ink:#ECE8E1;--muted:#B5AEA3;--accent:#D6C3A5;--line:rgba(236,232,225,.16);--glass:rgba(22,21,19,.62);--good:#9db88a;--mid:#e0b765;--bad:#d9826b}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 'Jost','IBM Plex Sans Thai',system-ui,sans-serif;display:grid;grid-template:56px minmax(0,1fr)/minmax(0,1fr) 392px;overflow:hidden}
+button,select,input{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer;min-height:40px;padding:0 12px;border-radius:6px;white-space:nowrap}
+button:hover{color:var(--accent)}button:disabled{opacity:.4;cursor:default}
+button[aria-pressed=true]{background:var(--accent);color:#161513}
+.solid{background:var(--ink);color:#161513;font-weight:500}.solid:hover{background:var(--accent);color:#161513}
+.edge{border:1px solid var(--line)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{grid-column:1/-1;background:var(--bar);display:flex;align-items:center;gap:14px;padding:0 16px;border-bottom:1px solid var(--line)}
+header img{height:36px}h1{font-size:18px;font-weight:400;margin:0;white-space:nowrap}
+header .r{margin-left:auto;display:flex;gap:8px}
+</style>
+<header>
+  <img src="images/logo-white.png" alt="elm+elm architect"><h1>Site Analysis</h1><span id="beta" class="m" hidden>รุ่นทดสอบ</span>
+  <div class="r"><button id="fb" class="edge" hidden>ส่งความเห็น</button><button id="undo" aria-label="ย้อนกลับ">ย้อนกลับ</button><button id="png" class="solid">ดาวน์โหลดภาพ</button><button id="drive" class="edge" hidden>เก็บลงไดรฟ์</button></div>
+</header>
+<style>
+#stage{position:relative;overflow:hidden;background:linear-gradient(#24211f,#3d3935)}
+#plan,#d3{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.tabs{position:absolute;left:14px;top:14px;display:flex;gap:4px;background:var(--glass);backdrop-filter:blur(8px);border-radius:8px;padding:4px}
+#tools{position:absolute;left:14px;top:74px;display:grid;gap:2px;background:var(--glass);backdrop-filter:blur(8px);border-radius:8px;padding:4px}
+#tools button{text-align:left}
+#lay{position:absolute;right:14px;top:14px;display:flex;gap:4px;background:var(--glass);backdrop-filter:blur(8px);border-radius:8px;padding:4px}
+#time{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:var(--glass);backdrop-filter:blur(8px);border-radius:8px;padding:6px 14px;width:min(560px,calc(100% - 28px))}
+#time output{font-size:20px;width:58px}#hour{flex:1;accent-color:var(--accent)}
+select{background:#2c2926;border:1px solid var(--line);border-radius:6px;min-height:40px;padding:0 8px}
+#hint{position:absolute;left:50%;bottom:82px;transform:translateX(-50%);background:var(--glass);backdrop-filter:blur(8px);padding:8px 16px;border-radius:20px;display:flex;gap:10px;align-items:center;max-width:calc(100% - 28px)}
+#insp{position:absolute;right:14px;top:74px;width:230px;background:rgba(22,21,19,.82);backdrop-filter:blur(8px);border-radius:8px;padding:12px 14px;display:grid;gap:10px}
+label.f{display:grid;grid-template-columns:1fr 104px;align-items:center;gap:8px}
+label.f input,label.f select{width:100%;background:#2c2926;border:1px solid var(--line);border-radius:6px;min-height:40px;padding:0 8px;font-size:16px}
+</style>
+<main id="stage">
+  <canvas id="plan" aria-label="แปลนวิเคราะห์"></canvas><canvas id="d3" aria-label="มวลอาคาร 3 มิติ" hidden></canvas>
+  <div class="tabs"><button data-v="plan" aria-pressed="true">แปลน</button><button data-v="d3" aria-pressed="false">Mass 3D</button></div>
+  <div id="tools">
+    <button data-t="sel" aria-pressed="true">เลือก ลาก</button><button data-t="site">ที่ดิน</button><button data-t="road">ถนน</button><button data-t="bld">อาคารข้างเคียง</button><button data-t="tree">ต้นไม้</button><button data-t="water">แหล่งน้ำ</button><button data-t="noise">จุดเสียงดัง</button><button data-t="scale">ตั้งระยะจริง</button><button data-t="north">ตั้งทิศเหนือ</button>
+  </div>
+  <div id="lay"><button data-l="sun" aria-pressed="true">แดด</button><button data-l="wind" aria-pressed="true">ลม</button><button data-l="noise" aria-pressed="false">เสียง</button><button data-l="law" aria-pressed="true">ระยะร่น</button></div>
+  <div id="insp" hidden></div>
+  <div id="hint" hidden><span></span><button id="done" class="solid" hidden>จบรูป</button></div>
+  <div id="time"><output id="hh">09:00</output><input id="hour" type="range" min="6" max="18.5" step=".25" value="9" aria-label="เวลา"><select id="season" aria-label="ฤดู"><option value="355">ธ.ค.</option><option value="80">มี.ค. ก.ย.</option><option value="172">มิ.ย.</option></select></div>
+</main>
+<style>
+aside{background:rgba(22,21,19,.72);border-left:1px solid var(--line);overflow-y:auto;padding:0 20px 40px}
+aside section{padding:20px 0;border-bottom:1px solid var(--line)}
+h2{font-size:18px;font-weight:500;margin:0 0 10px}
+p{margin:0 0 8px}small,.m{color:var(--muted);font-size:13.5px}
+#warn{display:grid;gap:8px}#warn div{border:1px solid var(--mid);border-radius:8px;padding:10px 12px;font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.thumbs{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.thumbs img{height:54px;border-radius:4px;display:block}.thumbs button{padding:0;min-height:0;position:relative}
+.fc{display:grid;grid-template-columns:12px 1fr;gap:4px 10px;padding:10px 0;border-top:1px solid var(--line)}.fc:first-of-type{border:0}
+.fc i{width:12px;height:12px;border-radius:3px;margin-top:6px}.fc b{font-weight:500}.fc span{grid-column:2;color:var(--muted);font-size:14px}
+.law{display:grid;grid-template-columns:1fr auto;gap:0 12px;padding:9px 0;border-top:1px solid var(--line)}.law:first-of-type{border:0}.law span{grid-column:1/-1;color:var(--muted);font-size:13.5px}
+.ok{color:var(--good)}.no{color:var(--bad)}.un{color:var(--muted)}
+.grid{display:grid;gap:8px}
+ul{margin:0;padding-left:18px}
+dialog{background:#24211f;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:22px;max-width:min(420px,92vw)}dialog::backdrop{background:rgba(0,0,0,.6)}
+.fb{display:grid;gap:4px}.fb select,.fb textarea{width:100%;font:inherit;font-size:16px;color:inherit;background:#2c2926;border:1px solid var(--line);border-radius:6px;padding:8px}.btn{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:6px;color:inherit;text-decoration:none}
+@media(max-width:900px){
+body{grid-template:52px 56dvh minmax(0,1fr)/minmax(0,1fr)}aside{border-left:0;border-top:1px solid var(--line);background:#1b1a18}
+header{gap:8px;padding:0 10px}header img{height:30px}header h1{display:none}header button{padding:0 8px;font-size:14px}header .r{gap:4px}#beta{display:none}
+#tools{top:auto;bottom:64px;left:8px;right:8px;display:flex;overflow-x:auto}#tools button{flex:none}.tabs{left:8px;top:8px}#lay{right:8px;top:8px;padding:4px 2px;gap:0}#lay button,.tabs button{padding:0 8px;font-size:14px}
+#time{bottom:6px;padding:4px 10px;width:calc(100% - 16px)}#hint{bottom:118px;width:max-content}#insp{right:8px;top:60px;width:210px;max-height:calc(100% - 180px);overflow-y:auto}
+}
+@media(max-width:430px){.tabs button{padding:0 6px}#lay button{padding:0 5px;font-size:13px}.tabs button{font-size:13px}}
+</style>
+<aside>
+  <section id="up">
+    <h2>ใส่ภาพที่ดิน</h2>
+    <div class="row"><button class="solid" id="pick1">ภาพดาวเทียม / ผังที่ดิน</button><button class="edge" id="pick2">ภาพจากถนน</button></div>
+    <input type="file" id="f1" accept="image/*" hidden><input type="file" id="f2" accept="image/*" multiple hidden><input type="file" id="f3" accept=".json,application/json" hidden>
+    <div class="thumbs" id="th"></div>
+    <div class="row" style="margin-top:10px"><button class="edge" id="ai" hidden>ให้ AI อ่านภาพ</button><button id="stop" hidden>หยุด</button></div>
+    <p id="aim" class="m" style="margin-top:8px" role="status"></p>
+    <p id="betan" class="m" hidden>รุ่นทดสอบ ใช้ช่วยคิดแบบเบื้องต้นเท่านั้น ลองแล้วกด "ส่งความเห็น" ด้านบนได้เลย</p><small>ภาพอยู่แค่ในหน้านี้ ปิดหน้าแล้วหาย <button id="open" style="min-height:0;padding:0;text-decoration:underline">เปิดไฟล์งานเดิม</button></small>
+  </section>
+  <section id="warnS"><div id="warn"></div></section>
+  <section><h2>ควรเปิดช่องด้านไหน</h2><div id="face"></div></section>
+  <section><h2>แดด ลม เสียง</h2><div id="env"></div></section>
+  <section><h2>มุมมองจากถนน</h2><div id="street"></div></section>
+  <section><h2>กฎหมายเบื้องต้น</h2><div id="law"></div></section>
+  <section><h2>มวลอาคาร</h2><div class="grid" id="massf"></div><div class="row" style="margin-top:10px"><button class="edge" id="auto">วางให้พอดีระยะร่น</button></div></section>
+  <section><h2>ข้อมูลที่ตั้ง</h2><div class="grid" id="setf"></div></section>
+</aside>
+<dialog id="dlg"><p id="dq"></p><label class="f" id="dl"><span></span><input id="dv" type="number" step="any" min="0" inputmode="decimal"></label><div class="row" style="margin-top:16px;justify-content:flex-end"><button id="dc">ยกเลิก</button><button id="do" class="solid">ใช้ค่านี้</button></div></dialog>
+<dialog id="fbd"><h2>ลองแล้วเป็นอย่างไรบ้าง</h2><div class="grid">
+<label class="fb">ใช้งานง่ายไหม<select id="fb1"><option value="">เลือก</option><option>ง่าย</option><option>พอใช้ได้</option><option>งง ไปต่อไม่ถูก</option></select></label>
+<label class="fb">ผลวิเคราะห์ตรงกับที่คิดไหม<select id="fb2"><option value="">เลือก</option><option>ตรง</option><option>ตรงบางส่วน</option><option>ไม่ตรง</option><option>ไม่แน่ใจ</option></select></label>
+<label class="fb">คุณคือ<select id="fb3"><option value="">เลือก</option><option>สถาปนิก นักออกแบบ</option><option>นักศึกษา</option><option>วิศวกร ผู้รับเหมา</option><option>เจ้าของที่ดิน เจ้าของบ้าน</option><option>อื่นๆ</option></select></label>
+<label class="fb">ติดตรงไหน หรืออยากให้เพิ่มอะไร<textarea id="fb4" rows="4"></textarea></label></div>
+<p id="fbm" class="m" role="status" style="margin-top:10px"></p>
+<div class="row"><button id="fbc" class="solid">คัดลอกข้อความ</button><a class="btn" href="https://line.me/ti/p/~amelean33" target="_blank" rel="noopener">เปิด LINE</a><button id="fbe" class="edge">ส่งทางอีเมล</button><button id="fbx">ปิด</button></div></dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
